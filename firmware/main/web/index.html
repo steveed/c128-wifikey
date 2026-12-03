@@ -26,6 +26,8 @@ h2 { font-size: 13px; margin: 0 0 10px; text-transform: uppercase; letter-spacin
 .chips span { border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; }
 section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#fwstate { font-size: 14px; } #fwstate.ok { color: var(--on); } #fwstate.new { color: var(--accent); font-weight: 600; }
+#fwstate.err { color: var(--err); }
 button { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line);
          background: var(--panel); color: var(--fg); cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--accent); }
@@ -180,11 +182,11 @@ label { color: var(--muted); font-size: 14px; display: inline-flex; gap: 6px; al
       <span class="chips"><span id="fwver">version …</span></span>
       <button id="fwcheck">Check for update</button>
       <button id="fwinstall" class="primary" hidden>Install</button>
+      <span id="fwstate" aria-live="polite"></span>
     </div>
     <div class="row" style="margin-top:10px">
       <label>or upload <input type="file" id="fwfile" accept=".bin"></label>
       <button id="fwupload" disabled>Upload</button>
-      <span id="fwprogress" class="small" style="margin:0"></span>
     </div>
     <p class="small">Updates come from the project's latest GitHub release (<code>c128-wifikey.bin</code>), or a file you pick: <code>build/c128-wifikey.bin</code>, which <code>make ota</code> also sends. The WiFiKey restarts into it, and goes back to the version it had if the new one doesn't get back on Wi-Fi. Keys and settings stay.</p>
   </section>
@@ -322,37 +324,50 @@ $('cmdform').onsubmit = e => { e.preventDefault(); const v = $('cmd').value.trim
 $('speed').onclick = () => cmd(`speed ${$('hold').value} ${$('gap').value}`);
 
 // ---- firmware ---------------------------------------------------------------------------------
-// after an install the WiFiKey restarts: wait for it to answer again, then show the new version
+// the panel's own status line: what the check found, and how an install or upload is going
+const fwSay = (text, cls) => { $('fwstate').textContent = text; $('fwstate').className = cls || ''; };
+const sentence = s => s.charAt(0).toUpperCase() + s.slice(1);
+let fwLatest = '';
+
+// after an install the WiFiKey restarts: wait for it to answer again, then say what it runs
 async function backAgain() {
   const until = Date.now() + 120000;
-  $('fwprogress').textContent = 'restarting…';
+  fwSay('Restarting…');
   await new Promise(r => setTimeout(r, 4000));
   while (Date.now() < until) {
     try {
       const r = await fetch('/api/status', {headers: auth()});
-      if (r.ok) { $('fwprogress').textContent = 'back up'; status(); return; }
+      if (r.ok) {
+        const v = ((await r.text()).match(/version=(\S+)/) || [])[1];
+        fwSay(v ? `Updated: running ${v}.` : 'Back up.', 'ok');
+        status();
+        return;
+      }
     } catch (e) {}
     await new Promise(r => setTimeout(r, 2000));
   }
-  $('fwprogress').textContent = 'not answering yet: reload in a minute';
+  fwSay('Not answering yet: reload the page in a minute.', 'err');
 }
-$('fwcheck').onclick = () => {
+$('fwcheck').onclick = async () => {
   $('fwinstall').hidden = true;
-  $('fwprogress').textContent = 'asking GitHub…';
-  log('> update check', 'sent');
-  send('update check\n', s => {
-    show(s);
-    $('fwprogress').textContent = '';
-    if (s.startsWith('ok') && !s.includes('up to date')) $('fwinstall').hidden = false;
-  });
+  fwSay('Checking GitHub for the latest release…');
+  const got = await ask('update check');
+  const running = (got.match(/running=(\S+)/) || [])[1], latest = (got.match(/latest=(\S+)/) || [])[1];
+  if (!got) return fwSay('No answer: are you signed in?', 'err');
+  if (got.startsWith('err')) return fwSay(sentence(got.replace(/^err\s*/, '')) + '.', 'err');
+  if (got.includes('up to date')) return fwSay(`Up to date: ${running} is the latest release.`, 'ok');
+  if (running.startsWith(latest + '-')) return fwSay(`This build (${running}) is newer than the latest release, ${latest}.`);
+  fwLatest = latest;
+  fwSay(`Update available: ${latest} (this is ${running}).`, 'new');
+  $('fwinstall').textContent = `Install ${latest}`;
+  $('fwinstall').hidden = false;
 };
-$('fwinstall').onclick = () => {
+$('fwinstall').onclick = async () => {
   $('fwinstall').hidden = true;
-  $('fwprogress').textContent = 'downloading and installing…';
-  log('> update', 'sent');
-  let ok = false;
-  send('update\n', s => { show(s); ok = s.startsWith('ok installed'); })
-    .then(() => ok ? backAgain() : $('fwprogress').textContent = '');
+  fwSay(`Downloading and installing ${fwLatest}…`);
+  const got = await ask('update');
+  if (got.startsWith('ok installed')) backAgain();
+  else fwSay(got ? sentence(got.replace(/^(err|ok)\s*/, '')) + '.' : 'No answer: are you signed in?', got.startsWith('ok') ? '' : 'err');
 };
 $('fwfile').onchange = () => $('fwupload').disabled = !$('fwfile').files.length;
 $('fwupload').onclick = () => {
@@ -362,15 +377,15 @@ $('fwupload').onclick = () => {
   x.open('POST', '/api/ota');
   x.setRequestHeader('Authorization', 'Bearer ' + token);
   x.setRequestHeader('Content-Type', 'application/octet-stream');
-  x.upload.onprogress = e => { if (e.lengthComputable) $('fwprogress').textContent = `uploading ${Math.round(e.loaded / e.total * 100)}%`; };
+  x.upload.onprogress = e => { if (e.lengthComputable) fwSay(`Uploading ${f.name}: ${Math.round(e.loaded / e.total * 100)}%`); };
   x.onload = () => {
     const s = x.responseText.trim();
-    show(s);
-    if (x.status === 401) needToken();
-    if (s.startsWith('ok')) backAgain(); else $('fwprogress').textContent = '';
+    if (x.status === 401) { needToken(); return fwSay('Not signed in.', 'err'); }
+    if (s.startsWith('ok')) { fwSay(sentence(s.replace(/^ok\s*/, '')) + '.'); backAgain(); }
+    else fwSay(sentence(s.replace(/^err\s*/, '')) + '.', 'err');
   };
-  x.onerror = () => { log('err the upload stopped', 'err'); $('fwprogress').textContent = ''; };
-  log(`> upload ${f.name} (${Math.round(f.size / 1024)} KB)`, 'sent');
+  x.onerror = () => fwSay('The upload stopped.', 'err');
+  fwSay(`Uploading ${f.name}…`);
   x.send(f);
 };
 

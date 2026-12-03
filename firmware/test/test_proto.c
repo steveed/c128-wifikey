@@ -1,4 +1,4 @@
-// Host tests for main/proto.c (no ESP-IDF): the dongle's line protocol, against the bench
+// Host tests for main/proto.c (no ESP-IDF): the WiFiKey's line protocol, against the bench
 // rig's keymap like test_typist.c.  Positions are the C128's own (row = the line the CIA
 // reads, column = the line it drives).
 #include <stdio.h>

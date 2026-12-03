@@ -10,7 +10,7 @@
 
 static const char *TAG = "setup";
 
-#define PIN_PAIR    0             // BOOT on the devkit and the dongle (SW1, BOOT / PAIR)
+#define PIN_PAIR    0             // BOOT on the devkit and the WiFiKey (SW1, BOOT / PAIR)
 #define HOLD_MS     3000
 #define SETUP_S     600           // setup mode's life
 #define AFTER_JOIN_S 60           // and how long it stays once a join has worked
@@ -27,7 +27,7 @@ int setup_seconds_left(void)
     return now < ends ? (int)((ends - now) / configTICK_RATE_HZ) : 0;
 }
 
-// ---- DNS: every name is the dongle, so a phone's "is there internet?" check finds the page ---
+// ---- DNS: every name is the WiFiKey, so a phone's "is there internet?" check finds the page ---
 
 static void dns_task(void *arg)
 {

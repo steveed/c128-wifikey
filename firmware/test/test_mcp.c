@@ -1,5 +1,5 @@
 // Host tests for main/mcp.c (no ESP-IDF), with ESP-IDF's cJSON and a fake backend that records
-// what the dongle was asked to do.
+// what the WiFiKey was asked to do.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,7 +12,7 @@ static int failures;
 
 static char last_line[512], last_text[512];
 static bool last_capitals;
-static const char *reply = "ok";          // what the fake dongle answers
+static const char *reply = "ok";          // what the fake WiFiKey answers
 
 static void fake_exec(char *line, mcp_out_fn out, void *ctx)
 {
@@ -150,7 +150,7 @@ static void test_tools(void)
 
     reply = "err no such key";
     j = tool("press_keys", "{\"keys\":\"nosuch\"}");
-    CHECK(is_error(j) && !strcmp(result_text(j), "err no such key"), "a dongle error is a tool error");
+    CHECK(is_error(j) && !strcmp(result_text(j), "err no such key"), "a WiFiKey error is a tool error");
     cJSON_Delete(j);
     reply = "ok";
 

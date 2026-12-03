@@ -1,8 +1,7 @@
-// Breadboard dongle (make build-dongle): a devkit and a CH446Q on the 128D's keyboard port,
-// typing what comes in over the USB console.  No matrix scan and no LEDs; the CH446Q, lock
-// lines and RESTORE are the bench rig's (main/pins.h), and the 128D's own keyboard can stay
-// plugged in alongside.  Wiring and tests: dongle/bench/README.md.  This file is the USB
-// console; main/core.c does the typing, shared with the other ways in.
+// The WiFiKey's app (make build): today the devkit build, a devkit and a CH446Q on the 128D's
+// keyboard port (main/pins.h), and the 128D's own keyboard can stay plugged in alongside.
+// Wiring and tests: bench/README.md.  This file starts everything and is the serial console;
+// main/core.c does the typing, shared with the web page, MCP and the USB keyboard.
 //
 // Every byte typed in the terminal becomes a C128 keystroke (main/typist.h has the map).
 // ctrl-] then one character is a command:
@@ -41,7 +40,10 @@
 #include "setup.h"
 #include "usbkbd.h"
 
-static const char *TAG = "dongle";
+static const char *TAG = "wifikey";
+// the NVS namespace of this file's settings (the USB mode): named before the WiFiKey was, and kept
+// so a saved setting survives the rename
+static const char *NVS_NS = "dongle";
 
 #define QUIET_MS 50           // no byte for this long ends a lone ESC
 // The USB driver drops bytes once its receive buffer is full (it doesn't hold the host back),
@@ -58,7 +60,7 @@ static bool usb_host;         // the USB port is a keyboard's, not the console's
 static void save_usb_host(bool on)
 {
     nvs_handle_t h;
-    if (nvs_open("dongle", NVS_READWRITE, &h) != ESP_OK) return;
+    if (nvs_open(NVS_NS, NVS_READWRITE, &h) != ESP_OK) return;
     nvs_set_u8(h, "usbhost", on);
     nvs_commit(h);
     nvs_close(h);
@@ -68,7 +70,7 @@ static bool load_usb_host(void)
 {
     nvs_handle_t h;
     uint8_t v = 0;
-    if (nvs_open("dongle", NVS_READONLY, &h) == ESP_OK) {
+    if (nvs_open(NVS_NS, NVS_READONLY, &h) == ESP_OK) {
         nvs_get_u8(h, "usbhost", &v);
         nvs_close(h);
     }
@@ -273,7 +275,7 @@ void app_main(void)
 {
     esp_err_t err = nvs_flash_init();          // locks_init() erases a full or old store
     usb_host = err == ESP_OK && load_usb_host();
-    // output goes to both (UART0 the primary console, USB the secondary: sdkconfig.dongle)
+    // output goes to both (UART0 the primary console, USB the secondary: sdkconfig.defaults)
     uart_driver_install(UART_NUM_0, RX_BUFFER, 0, 0, NULL, 0);
     uart_vfs_dev_use_driver(UART_NUM_0);
     if (!usb_host) {
@@ -283,7 +285,7 @@ void app_main(void)
         usb_serial_jtag_vfs_use_driver();
     }
 
-    ESP_LOGI(TAG, "breadboard dongle: type here, ctrl-] ? for commands; USB %s mode", usb_host ? "host" : "device");
+    ESP_LOGI(TAG, "devkit WiFiKey: type here, ctrl-] ? for commands; USB %s mode", usb_host ? "host" : "device");
     ch446q_init();          // everything open first
     locks_init();           // then the saved lock state
     auth_init();            // the web page's and MCP's token, made on first boot

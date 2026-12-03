@@ -1,4 +1,4 @@
-// The dongle's command core: everything that touches the CH446Q, the locks and RESTORE, and
+// The WiFiKey's command core: everything that touches the CH446Q, the locks and RESTORE, and
 // the typing settings, shared by every way in (the USB console's raw keys and line protocol
 // now; the web page and MCP next).  A recursive lock serializes callers, so keys from two
 // sources never interleave: every core_* call takes it itself, and a caller that needs several

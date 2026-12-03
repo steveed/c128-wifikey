@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>C128 dongle</title>
+<title>C128 WiFiKey</title>
 <style>
-/* one column of panels; everything the dongle does is a protocol line POSTed to /api/cmd */
+/* one column of panels; everything the WiFiKey does is a protocol line POSTed to /api/cmd */
 :root {
   --bg: #eef0f4; --panel: #ffffff; --fg: #1b1f2a; --muted: #5d6475; --line: #d6dae3;
   --accent: #3d5bd9; --accent-fg: #ffffff; --on: #2f8f5b; --warn: #b4541a; --err: #c0392b;
@@ -56,17 +56,17 @@ label { color: var(--muted); font-size: 14px; display: inline-flex; gap: 6px; al
 <body>
 <main>
   <header>
-    <h1>C128 dongle</h1>
+    <h1>C128 WiFiKey</h1>
     <div class="chips" id="chips"><span>connecting…</span></div>
   </header>
 
   <section id="tokenbox" hidden>
     <h2>Sign in</h2>
     <form class="row" id="tokenform">
-      <input type="password" id="token" autocomplete="current-password" placeholder="the dongle's password">
+      <input type="password" id="token" autocomplete="current-password" placeholder="the WiFiKey's password">
       <button type="submit" class="primary">Sign in</button>
     </form>
-    <p class="small" id="signmsg">The password set up on the dongle. This browser stays signed in. Forgotten it? Hold PAIR on the dongle for 3 seconds and set a new one from your phone. (A 32-character key from MCP or the USB console works here too.)</p>
+    <p class="small" id="signmsg">The password set up on the WiFiKey. This browser stays signed in. Forgotten it? Hold PAIR on the WiFiKey for 3 seconds and set a new one from your phone. (A 32-character key from MCP or the USB console works here too.)</p>
   </section>
 
   <section>
@@ -109,7 +109,7 @@ label { color: var(--muted); font-size: 14px; display: inline-flex; gap: 6px; al
       <button class="lock" data-lock="caps" aria-pressed="false">CAPS LOCK</button>
       <button class="lock" data-lock="4080" aria-pressed="false">40/80</button>
     </div>
-    <p class="small">Saved on the dongle. 40/80 takes effect when the C128 is reset.</p>
+    <p class="small">Saved on the WiFiKey. 40/80 takes effect when the C128 is reset.</p>
   </section>
 
   <section id="kbd">
@@ -139,7 +139,7 @@ label { color: var(--muted); font-size: 14px; display: inline-flex; gap: 6px; al
     <div id="changed"></div>
     <datalist id="pckeys"></datalist>
     <datalist id="entries"></datalist>
-    <p class="small"><i>Learn</i> picks the next key you press on the USB keyboard (it still types on the C128). An entry is a C128 key, with <code>shift+</code>, <code>noshift+</code>, <code>ctrl+</code> or <code>cbm+</code> in front to hold or let go of those: <code>noshift+@</code>, <code>shift+f1</code>. Without <code>shift+</code> or <code>noshift+</code> the PC's SHIFT passes through. Also <code>none</code>, <code>restore</code>, <code>runstop-restore</code>, <code>map-toggle</code>, <code>shift-lock</code>, <code>caps-lock</code>, <code>40/80</code>. Each map keeps its own changes, saved on the dongle.</p>
+    <p class="small"><i>Learn</i> picks the next key you press on the USB keyboard (it still types on the C128). An entry is a C128 key, with <code>shift+</code>, <code>noshift+</code>, <code>ctrl+</code> or <code>cbm+</code> in front to hold or let go of those: <code>noshift+@</code>, <code>shift+f1</code>. Without <code>shift+</code> or <code>noshift+</code> the PC's SHIFT passes through. Also <code>none</code>, <code>restore</code>, <code>runstop-restore</code>, <code>map-toggle</code>, <code>shift-lock</code>, <code>caps-lock</code>, <code>40/80</code>. Each map keeps its own changes, saved on the WiFiKey.</p>
   </section>
 
   <section>
@@ -186,7 +186,7 @@ label { color: var(--muted); font-size: 14px; display: inline-flex; gap: 6px; al
       <button id="fwupload" disabled>Upload</button>
       <span id="fwprogress" class="small" style="margin:0"></span>
     </div>
-    <p class="small">Updates come from the project's latest GitHub release (<code>c128-dongle.bin</code>), or a file you pick: <code>build-dongle/c128-dongle.bin</code>, which <code>make ota</code> also sends. The dongle restarts into it, and goes back to the version it had if the new one doesn't get back on Wi-Fi. Keys and settings stay.</p>
+    <p class="small">Updates come from the project's latest GitHub release (<code>c128-wifikey.bin</code>), or a file you pick: <code>build/c128-wifikey.bin</code>, which <code>make ota</code> also sends. The WiFiKey restarts into it, and goes back to the version it had if the new one doesn't get back on Wi-Fi. Keys and settings stay.</p>
   </section>
 </main>
 <script>
@@ -210,9 +210,9 @@ const log = (text, cls) => {
   $('log').scrollTop = $('log').scrollHeight;
 };
 
-// requests go one at a time: the dongle types one thing at a time anyway
+// requests go one at a time: the WiFiKey types one thing at a time anyway
 let queue = Promise.resolve();
-// everything waits its turn while the dongle types, except Cancel
+// everything waits its turn while the WiFiKey types, except Cancel
 const busy = on => document.querySelectorAll('button:not(#cancel)').forEach(b => b.disabled = on);
 
 function send(body, onLine) {
@@ -232,7 +232,7 @@ function send(body, onLine) {
       }
       if (rest) onLine(rest);
     } catch (e) {
-      log('err the dongle did not answer: ' + e.message, 'err');
+      log('err the WiFiKey did not answer: ' + e.message, 'err');
     } finally {
       busy(false);
       status();
@@ -291,7 +291,7 @@ $('tokenform').onsubmit = async e => {
     const s = (await r.text()).trim();
     if (s.startsWith('ok ')) { keep(s.slice(3)); $('signmsg').textContent = ''; status(); }
     else $('signmsg').textContent = s.replace(/^err /, '');
-  } catch (err) { $('signmsg').textContent = 'the dongle did not answer'; }
+  } catch (err) { $('signmsg').textContent = 'the WiFiKey did not answer'; }
 };
 $('revealkey').onclick = () => { $('key').value = token; $('keyrow').hidden = $('keynote').hidden = false; };
 $('copykey').onclick = async () => {
@@ -308,21 +308,21 @@ $('pwform').onsubmit = async e => {
     const s = (await r.text()).trim();
     if (s.startsWith('ok ')) { keep(s.slice(3)); log('ok password changed: other browsers and MCP clients need signing in again'); $('pwold').value = $('pwnew').value = ''; }
     else log(s, 'err');
-  } catch (err) { log('err the dongle did not answer', 'err'); }
+  } catch (err) { log('err the WiFiKey did not answer', 'err'); }
 };
 $('cancel').onclick = async () => {
   try {
     const r = await fetch('/api/cancel', {method: 'POST', headers: auth()});
     log(await r.text(), 'warn');
   } catch (e) {
-    log('err the dongle did not answer: ' + e.message, 'err');
+    log('err the WiFiKey did not answer: ' + e.message, 'err');
   }
 };
 $('cmdform').onsubmit = e => { e.preventDefault(); const v = $('cmd').value.trim(); if (v) { cmd(v); $('cmd').value = ''; } };
 $('speed').onclick = () => cmd(`speed ${$('hold').value} ${$('gap').value}`);
 
 // ---- firmware ---------------------------------------------------------------------------------
-// after an install the dongle restarts: wait for it to answer again, then show the new version
+// after an install the WiFiKey restarts: wait for it to answer again, then show the new version
 async function backAgain() {
   const until = Date.now() + 120000;
   $('fwprogress').textContent = 'restarting…';

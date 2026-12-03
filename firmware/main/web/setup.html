@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Set up the C128 dongle</title>
+<title>Set up the C128 WiFiKey</title>
 <style>
-/* Setup mode's page (main/setup.h), on the dongle's own network, mostly on a phone: pick the
-   home network, give its password and one for the dongle, then go to the dongle's address. */
+/* Setup mode's page (main/setup.h), on the WiFiKey's own network, mostly on a phone: pick the
+   home network, give its password and one for the WiFiKey, then go to the WiFiKey's address. */
 :root { --bg: #eef0f4; --panel: #fff; --fg: #1b1f2a; --muted: #5d6475; --line: #d6dae3;
         --accent: #3d5bd9; --accent-fg: #fff; --on: #2f8f5b; --err: #c0392b;
         --body: -apple-system, "Segoe UI", system-ui, sans-serif; --mono: ui-monospace, Menlo, monospace; }
@@ -41,7 +41,7 @@ a.go { display: block; text-align: center; padding: 12px; border-radius: 9px; ba
 </head>
 <body>
 <main>
-  <div><h1>Set up the C128 dongle</h1><p class="small" id="left"></p></div>
+  <div><h1>Set up the C128 WiFiKey</h1><p class="small" id="left"></p></div>
 
   <section id="pick">
     <div class="row"><h2 style="margin:0">Your Wi-Fi</h2><button id="rescan">Scan again</button></div>
@@ -51,8 +51,8 @@ a.go { display: block; text-align: center; padding: 12px; border-radius: 9px; ba
   </section>
 
   <section>
-    <h2>A password for the dongle</h2>
-    <p class="small" id="pwnote">You sign in with it on any computer, at the dongle's address. 8 characters or more.</p>
+    <h2>A password for the WiFiKey</h2>
+    <p class="small" id="pwnote">You sign in with it on any computer, at the WiFiKey's address. 8 characters or more.</p>
     <label>Password <input type="password" id="admin" autocomplete="new-password"></label>
     <label>Again <input type="password" id="admin2" autocomplete="new-password"></label>
   </section>
@@ -62,12 +62,12 @@ a.go { display: block; text-align: center; padding: 12px; border-radius: 9px; ba
 
   <section id="done" hidden>
     <h2>Done</h2>
-    <p>The dongle is on <b id="dnet"></b> at</p>
+    <p>The WiFiKey is on <b id="dnet"></b> at</p>
     <p class="big" id="dip"></p>
-    <p class="small">This setup network closes in a minute and your phone goes back to your own Wi-Fi. Then open the dongle on any computer or phone on that network, and sign in with the dongle's password:</p>
-    <a class="go" id="golocal" href="http://c128-dongle.local/">c128-dongle.local</a>
+    <p class="small">This setup network closes in a minute and your phone goes back to your own Wi-Fi. Then open the WiFiKey on any computer or phone on that network, and sign in with the WiFiKey's password:</p>
+    <a class="go" id="golocal" href="http://c128-wifikey.local/">c128-wifikey.local</a>
     <a class="go" id="goip" href="#"></a>
-    <p class="small">If <i>c128-dongle.local</i> doesn't open, use the address. To change the network or password later, hold PAIR on the dongle for 3 seconds.</p>
+    <p class="small">If <i>c128-wifikey.local</i> doesn't open, use the address. To change the network or password later, hold PAIR on the WiFiKey for 3 seconds.</p>
   </section>
 </main>
 <script>
@@ -113,7 +113,7 @@ async function poll() {
     state = await getJSON('/api/setup/state');
     $('left').textContent = `Setup mode, ${Math.floor(state.left / 60)}:${String(state.left % 60).padStart(2, '0')} left (on ${state.ap}).`;
     if (state.password) {
-      $('pwnote').textContent = 'The dongle already has one. Fill these in only to change it; changing it signs out every browser.';
+      $('pwnote').textContent = 'The WiFiKey already has one. Fill these in only to change it; changing it signs out every browser.';
     }
   } catch (e) {}
   return state;
@@ -125,16 +125,16 @@ $('rescan').onclick = scan;
 $('join').onclick = async () => {
   const ssid = $('ssid').value, admin = $('admin').value;
   if (!ssid) return say('Pick your network, or type its name.', 'err');
-  if (admin !== $('admin2').value) return say('The two dongle passwords differ.', 'err');
-  if (!state.password && admin.length < 8) return say('Choose a dongle password of 8 characters or more.', 'err');
-  if (admin && admin.length < 8) return say('The dongle password needs 8 characters or more.', 'err');
+  if (admin !== $('admin2').value) return say('The two WiFiKey passwords differ.', 'err');
+  if (!state.password && admin.length < 8) return say('Choose a WiFiKey password of 8 characters or more.', 'err');
+  if (admin && admin.length < 8) return say('The WiFiKey password needs 8 characters or more.', 'err');
   $('join').disabled = true;
   say('Joining ' + ssid + '…');
   try {
     const j = await getJSON('/api/setup/join', {method: 'POST', body: JSON.stringify({ssid, password: $('pass').value, admin})});
     if (j.error) { say(j.error, 'err'); $('join').disabled = false; return; }
-  } catch (e) { say('The dongle didn\'t answer. Are you still on its network?', 'err'); $('join').disabled = false; return; }
-  // the dongle's network can drop for a moment as it changes channel to join yours: keep asking
+  } catch (e) { say('The WiFiKey didn\'t answer. Are you still on its network?', 'err'); $('join').disabled = false; return; }
+  // the WiFiKey's network can drop for a moment as it changes channel to join yours: keep asking
   const until = Date.now() + 45000;
   while (Date.now() < until) {
     await new Promise(r => setTimeout(r, 1000));
@@ -152,7 +152,7 @@ $('join').onclick = async () => {
     }
     if (s.join === 'failed') { say(`It didn't join: ${s.why || 'it could not connect'}. Check the password and try again.`, 'err'); $('join').disabled = false; return; }
   }
-  say('No answer yet. If your phone left the dongle\'s network, rejoin it to see how it went.', 'err');
+  say('No answer yet. If your phone left the WiFiKey\'s network, rejoin it to see how it went.', 'err');
   $('join').disabled = false;
 };
 

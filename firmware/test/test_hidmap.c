@@ -1,5 +1,5 @@
 // Host tests for main/hidmap.c (no ESP-IDF): the USB keyboard maps and the report engine,
-// against the bench rig's keymap (the C128's own matrix order), as the dongle build uses.
+// against the bench rig's keymap (the C128's own matrix order), as the WiFiKey build uses.
 #include <stdio.h>
 #include <string.h>
 #include "hidmap.h"

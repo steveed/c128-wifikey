@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Type on the C128 through the dongle's line protocol (firmware/main/proto.h).
+"""Type on the C128 through the WiFiKey's line protocol (firmware/main/proto.h).
 
 Runs on the Mac, like `make flash`: the USB port can't reach a container.  `make c128 ARGS=...`
 runs it with the Makefile's venv, whose esptool brings pyserial.
@@ -10,7 +10,7 @@ runs it with the Makefile's venv, whose esptool brings pyserial.
     c128.py status
 
 Every command waits for its "ok" (or stops at the first "err"), so the C128 has finished typing
-when this returns.  The dongle goes back to raw mode at the end, ready for `make monitor`.
+when this returns.  The WiFiKey goes back to raw mode at the end, ready for `make monitor`.
 """
 import argparse
 import glob
@@ -20,7 +20,7 @@ import time
 import serial  # pyserial, from the esptool venv
 
 
-class Dongle:
+class WiFiKey:
     def __init__(self, port, timeout=120.0):
         self.s = serial.Serial(port, 115200, timeout=0.2)
         self.timeout = timeout
@@ -47,7 +47,7 @@ class Dongle:
                 elif line.startswith("ok") and (want is None or line.startswith(want)):
                     return line
             self.rx += self.s.read(256)
-        raise TimeoutError("no reply from the dongle")
+        raise TimeoutError("no reply from the WiFiKey")
 
     def cmd(self, line):
         self.send_raw(line.encode("latin-1") + b"\n")
@@ -113,10 +113,10 @@ def main():
     sub.add_parser("status")
     a = ap.parse_args()
 
-    d = Dongle(a.port or find_port())
+    d = WiFiKey(a.port or find_port())
     try:
         run(d, a)
-    except KeyboardInterrupt:                 # ctrl-C: stop the dongle typing, not just this script
+    except KeyboardInterrupt:                 # ctrl-C: stop the WiFiKey typing, not just this script
         d.send_raw(b"\x18")
         print("\ncancelled", file=sys.stderr)
         time.sleep(0.5)

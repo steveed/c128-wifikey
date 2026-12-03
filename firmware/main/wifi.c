@@ -80,7 +80,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
             started = true;
             mdns_init();
             mdns_hostname_set(WIFI_HOSTNAME);
-            mdns_instance_name_set("C128 dongle");
+            mdns_instance_name_set("C128 WiFiKey");
             mdns_service_add(NULL, "_http", "_tcp", 80, NULL, 0);
             web_start();
         }
@@ -127,7 +127,7 @@ const char *wifi_ap_name(void)
     if (!ap_name[0]) {
         uint8_t mac[6];
         esp_wifi_get_mac(WIFI_IF_AP, mac);
-        snprintf(ap_name, sizeof ap_name, "C128-Dongle-%02X%02X", mac[4], mac[5]);
+        snprintf(ap_name, sizeof ap_name, "C128-WiFiKey-%02X%02X", mac[4], mac[5]);
     }
     return ap_name;
 }

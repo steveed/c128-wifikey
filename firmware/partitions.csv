@@ -1,4 +1,4 @@
-# The dongle: two app slots for updates over Wi-Fi (main/ota.c), otadata to say which boots.
+# The WiFiKey: two app slots for updates over Wi-Fi (main/ota.c), otadata to say which boots.
 # nvs stays where partitions.csv has it, so settings survive the change.
 # Name,   Type, SubType, Offset,   Size
 nvs,      data, nvs,     0x9000,   24K,

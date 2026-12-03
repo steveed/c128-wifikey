@@ -1,4 +1,4 @@
-// The dongle's line protocol, for programs (a Mac app, an MCP server) rather than people.
+// The WiFiKey's line protocol, for programs (a Mac app, an MCP server) rather than people.
 // No ESP-IDF calls, so it is tested on the host (test/test_proto.c).
 //
 // From raw mode, ctrl-] p switches to it (and says "ok proto 1"); sending ctrl-] p again while
@@ -36,7 +36,7 @@
 //     map pckeys                  ok and every PC key name
 //   update [check|force]          install the latest GitHub release over Wi-Fi (main/ota.h);
 //                                 check: ok running=<version> latest=<version>; force: even if
-//                                 it is the one running.  Restarts the dongle after "ok installed"
+//                                 it is the one running.  Restarts the WiFiKey after "ok installed"
 //   raw                           back to raw mode (USB console only)
 //
 // Key names are keymap.h's legends, matched ignoring case, spaces and - / _ (so "clrhome",

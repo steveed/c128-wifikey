@@ -1,31 +1,32 @@
-# Rev 3 keyboard firmware defaults.  `idf.py menuconfig` writes the full sdkconfig (ignored
-# by git); these are the settings that matter and survive a fresh checkout.
+# The WiFiKey's firmware defaults.  `idf.py menuconfig` writes the full sdkconfig (ignored by
+# git); these are the settings that matter and survive a fresh checkout.
 
 CONFIG_IDF_TARGET="esp32s3"
 
-# 8 MB flash on the WROOM-1-N8 module and the DevKitC-1 N8Rx kits
+# 8 MB flash on the ESP32-S3-MINI-1U-N8 and the DevKitC-1 N8Rx kits
 CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="8MB"
+
+# updates over Wi-Fi (main/ota.c): two app slots, and a new app that doesn't get back on the
+# network is rolled back to the old one
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 
-# console on the native USB port (USB Serial/JTAG), so one cable does flashing and logging
-CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
-CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+# the console on UART0 (the devkit's UART port) with the USB port as a second output, because in
+# USB host mode the S3's USB port belongs to the keyboard.  main/main.c reads input from both.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y
 
-# 240 MHz, plenty for a 1 kHz scan plus the LED engine later
 CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
-
 CONFIG_LOG_DEFAULT_LEVEL_INFO=y
 CONFIG_COMPILER_OPTIMIZATION_SIZE=y
-
-# 1 kHz scheduler tick: the scan task sleeps 1 ms per pass, which is 0 ticks at the
-# 100 Hz default and trips an assert inside vTaskDelayUntil (found in the simulator).
 CONFIG_FREERTOS_HZ=1000
 
-# the dongle's USB keyboard can sit behind a hub (a powered one on the devkit, whose USB port
-# gives no 5 V)
+# the USB keyboard can sit behind a hub (a powered one on the devkit, whose USB port gives no 5 V)
 CONFIG_USB_HOST_HUBS_SUPPORTED=y
 
 # the keymap page's live keys (/api/live)
 CONFIG_HTTPD_WS_SUPPORT=y
+# browsers send more than 512 bytes of headers (cookies for the address, client hints): 431 otherwise
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048

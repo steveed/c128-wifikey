@@ -8,7 +8,7 @@ Claude Code starts it over stdio; it needs only the Python standard library:
         -- python3 /path/to/firmware/tools/ultimate_mcp.py
 
 ULTIMATE_PASSWORD is the Ultimate's network password (sent as X-Password); leave it out if none
-is set.  Typing on the machine is the dongle's MCP server (c128-dongle.local/mcp); this one loads
+is set.  Typing on the machine is the WiFiKey's MCP server (c128-wifikey.local/mcp); this one loads
 and looks.  `python3 ultimate_mcp.py --selftest` checks the screen decoding without a network.
 """
 import json
@@ -27,7 +27,7 @@ INSTRUCTIONS = (
     "These tools drive an Ultimate cartridge in a Commodore 128 or 64: load and run programs from "
     "this computer's files, mount disk images, reset, and read memory. read_screen shows the "
     "40-column (VIC-II) screen as text, which is how to see what the machine is doing; the C128's "
-    "80-column screen is not readable here. To type, use the c128 dongle's tools.")
+    "80-column screen is not readable here. To type, use the c128 WiFiKey's tools.")
 
 
 # ---- the REST API --------------------------------------------------------------------------
@@ -106,7 +106,7 @@ def screen_char(code, lower):
     return GRAPHICS.get(c, "▒")
 
 
-# the colour tokens the dongle's typist takes, by VIC-II colour number
+# the colour tokens the WiFiKey's typist takes, by VIC-II colour number
 COLOR_NAMES = ["BLK", "WHT", "RED", "CYN", "PUR", "GRN", "BLU", "YEL",
                "ORNG", "BRN", "LRED", "GRY1", "GRY2", "LGRN", "LBLU", "GRY3"]
 
@@ -293,7 +293,7 @@ TOOLS = [
     ("info", "The Ultimate's product, firmware and network name.", {}, [], t_info),
     ("read_screen", "Read the 40-column (VIC-II) screen as text: 25 lines of up to 40 characters, "
      "decoded for the character set in use. Reversed spaces show as █. Use it after typing or running "
-     "something to see the result. colors=true marks each change of text colour with the dongle's tokens "
+     "something to see the result. colors=true marks each change of text colour with the WiFiKey's tokens "
      "({WHT}, {YEL}, {LRED} ...) and gives the border and background.",
      {"colors": {"type": "boolean", "default": False}}, [], lambda a: read_screen(bool(a.get("colors")))),
     ("menu_screen", "Read the Ultimate's own menu as text, while the menu is open (read_screen shows it garbled: "

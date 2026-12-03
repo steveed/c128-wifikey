@@ -1,4 +1,4 @@
-// Turns bytes from a terminal into C128 keystrokes: the dongle's "type from the Mac" input.
+// Turns bytes from a terminal into C128 keystrokes: the WiFiKey's "type from the Mac" input.
 // No ESP-IDF calls, so it is tested on the host (test/test_typist.c).
 //
 // Letters: lower case types the key alone, upper case with SHIFT, as the C128 itself does in

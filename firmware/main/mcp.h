@@ -1,7 +1,7 @@
-// MCP (Model Context Protocol) for the dongle: JSON-RPC 2.0 requests from an AI client, over
+// MCP (Model Context Protocol) for the WiFiKey: JSON-RPC 2.0 requests from an AI client, over
 // the streamable HTTP transport's simplest form (POST /mcp, one JSON response; no sessions, no
 // SSE).  Tools type on the C128 and work its keys; each returns once the C128 has finished.
-// No ESP-IDF calls: the dongle's work goes through mcp_backend_t, so this is tested on the
+// No ESP-IDF calls: the WiFiKey's work goes through mcp_backend_t, so this is tested on the
 // host (test/test_mcp.c) with ESP-IDF's own cJSON.
 #pragma once
 #include <stdbool.h>

@@ -1,4 +1,4 @@
-// The dongle's web server, started by main/wifi.c once the dongle has an address:
+// The WiFiKey's web server, started by main/wifi.c once the WiFiKey has an address:
 //
 //   GET  /             the page (main/web/index.html): status, locks, paste a listing, keys
 //   GET  /api/status   "ok shift=0 ... wifi=..."

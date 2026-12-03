@@ -1,6 +1,6 @@
 // Host tests for main/typist.c (no ESP-IDF).  `make test` builds and runs them with the
 // container's gcc, against the bench rig's keymap (the C128's own matrix order), which the
-// dongle build uses.  Positions are checked against the C128 matrix itself (row = the line the
+// WiFiKey build uses.  Positions are checked against the C128 matrix itself (row = the line the
 // CIA reads, column = the line it drives), not just against keymap.h.
 #include <stdio.h>
 #include <string.h>
@@ -13,7 +13,7 @@ static int failures;
 static typist_t t;
 static ty_event_t ev[64];
 
-// feed a whole string (then idle once, as the dongle does after 50 ms of quiet)
+// feed a whole string (then idle once, as the WiFiKey does after 50 ms of quiet)
 static int feed(const char *s, size_t len)
 {
     typist_init(&t);

@@ -27,7 +27,7 @@ extern const char keymap_html_end[] asm("_binary_keymap_html_end");
 extern const char setup_html_start[] asm("_binary_setup_html_start");
 extern const char setup_html_end[] asm("_binary_setup_html_end");
 
-// did this request come in on the setup network (the dongle's own, 192.168.4.1)?
+// did this request come in on the setup network (the WiFiKey's own, 192.168.4.1)?
 static bool on_setup_net(httpd_req_t *req)
 {
     struct sockaddr_in6 a;
@@ -210,7 +210,7 @@ static esp_err_t kbd_json(httpd_req_t *req)
 }
 
 // /api/live: a WebSocket the keymap page keeps open.  A browser can't put a header on one, so
-// the first message is the token; after that the dongle sends kbd_state each time the keyboard
+// the first message is the token; after that the WiFiKey sends kbd_state each time the keyboard
 // changes.  Changes arrive on the keyboard's task and are sent from the server's own (httpd's
 // work queue), one send pending at a time: a burst collapses into the latest state.
 static httpd_handle_t server;
@@ -266,7 +266,7 @@ static esp_err_t live(httpd_req_t *req)
     return ESP_OK;
 }
 
-// POST /api/ota: a dongle app image (build-dongle/c128-dongle.bin) as the body.  Written into the
+// POST /api/ota: a WiFiKey app image (build/c128-wifikey.bin) as the body.  Written into the
 // other app slot as it arrives, checked, then booted a second after "ok installed <version>".
 // It runs on the server's task, so the page and status wait while it uploads (some seconds).
 static esp_err_t ota_post(httpd_req_t *req)
@@ -313,15 +313,15 @@ static esp_err_t send_json(httpd_req_t *req, cJSON *j)
     return e;
 }
 
-// only while setup mode runs, and only from the dongle's own network: someone on the home
+// only while setup mode runs, and only from the WiFiKey's own network: someone on the home
 // network can't set the password in the minutes after PAIR is held
 static bool setup_open(httpd_req_t *req)
 {
     if (setup_active() && on_setup_net(req)) return true;
     httpd_resp_set_status(req, "403 Forbidden");
     httpd_resp_set_type(req, "text/plain");
-    httpd_resp_sendstr(req, setup_active() ? "setup is only on the dongle's own network\n"
-                                           : "setup mode is off: hold PAIR on the dongle for 3 seconds\n");
+    httpd_resp_sendstr(req, setup_active() ? "setup is only on the WiFiKey's own network\n"
+                                           : "setup mode is off: hold PAIR on the WiFiKey for 3 seconds\n");
     return false;
 }
 
@@ -355,7 +355,7 @@ static esp_err_t setup_scan(httpd_req_t *req)
 }
 
 // POST /api/setup/join {"ssid":"homenet","password":"...","admin":"..."}: a trial join, which
-// /api/setup/state follows; admin, the dongle's own password, is set at once (needed if there is
+// /api/setup/state follows; admin, the WiFiKey's own password, is set at once (needed if there is
 // none yet, optional after)
 static esp_err_t setup_join(httpd_req_t *req)
 {
@@ -370,9 +370,9 @@ static esp_err_t setup_join(httpd_req_t *req)
     if (!ssid || !*ssid || strlen(ssid) > 32 || (pass && strlen(pass) > 63)) {
         cJSON_AddStringToObject(j, "error", "a network name (up to 32 characters) and its password (up to 63)");
     } else if (!(admin && *admin) && !auth_has_password()) {
-        cJSON_AddStringToObject(j, "error", "choose a password for the dongle");
+        cJSON_AddStringToObject(j, "error", "choose a password for the WiFiKey");
     } else if (admin && *admin && !auth_set_password(admin)) {
-        cJSON_AddStringToObject(j, "error", "the dongle's password: 8 to 64 characters");
+        cJSON_AddStringToObject(j, "error", "the WiFiKey's password: 8 to 64 characters");
     } else {
         wifi_try(ssid, pass ? pass : "");
         cJSON_AddBoolToObject(j, "ok", true);
@@ -381,7 +381,7 @@ static esp_err_t setup_join(httpd_req_t *req)
     return send_json(req, j);
 }
 
-// GET /api/setup/state: {"ap":"C128-Dongle-3F2A","left":540,"network":"homenet","ip":"10.0.0.128",
+// GET /api/setup/state: {"ap":"C128-WiFiKey-3F2A","left":540,"network":"homenet","ip":"10.0.0.128",
 //   "join":"idle|trying|joined|failed","why":"...","password":true}
 static esp_err_t setup_state(httpd_req_t *req)
 {
@@ -418,7 +418,7 @@ static esp_err_t login(httpd_req_t *req)
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
     if (!auth_has_password()) {
         httpd_resp_set_status(req, "401 Unauthorized");
-        return httpd_resp_sendstr(req, "err no password set yet: hold PAIR on the dongle for 3 seconds to set one\n");
+        return httpd_resp_sendstr(req, "err no password set yet: hold PAIR on the WiFiKey for 3 seconds to set one\n");
     }
     int wait = 0;
     const char *t = n > 0 ? auth_login(pw, &wait) : NULL;

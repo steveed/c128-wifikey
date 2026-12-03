@@ -1,4 +1,4 @@
-// A USB keyboard on the dongle's USB port, typing live on the C128: the ESP32-S3's USB in host
+// A USB keyboard on the WiFiKey's USB port, typing live on the C128: the ESP32-S3's USB in host
 // mode (through a powered hub on the devkit), Espressif's HID host driver in boot protocol,
 // and main/hidmap.c for which C128 keys each report closes.
 #pragma once

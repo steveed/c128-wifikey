@@ -66,7 +66,7 @@ static void restart_task(void *arg)
 {
     vTaskDelay(pdMS_TO_TICKS((int)(intptr_t)arg));
     core_cancel();
-    core_release_all();               // nothing left closed on the 128D while the dongle boots
+    core_release_all();               // nothing left closed on the 128D while the WiFiKey boots
     esp_restart();
 }
 
@@ -81,7 +81,7 @@ static bool check_desc(const esp_app_desc_t *d, char *err, size_t n)
 {
     if (d->magic_word != ESP_APP_DESC_MAGIC_WORD) { snprintf(err, n, "not an ESP-IDF app image"); return false; }
     if (strncmp(d->project_name, OTA_PROJECT, sizeof d->project_name) != 0) {
-        snprintf(err, n, "this is a %.32s build, not the dongle's (%s)", d->project_name, OTA_PROJECT);
+        snprintf(err, n, "this is a %.32s build, not the WiFiKey's (%s)", d->project_name, OTA_PROJECT);
         return false;
     }
     return true;
@@ -117,7 +117,7 @@ bool ota_write(const void *data, size_t len, char *err, size_t n)
         len -= take;
         if (up_got < sizeof up_head) return true;
         const esp_image_header_t *h = (const esp_image_header_t *)up_head;
-        if (h->magic != ESP_IMAGE_HEADER_MAGIC) { snprintf(err, n, "not an app image (a full flash image? use c128-dongle.bin)"); goto fail; }
+        if (h->magic != ESP_IMAGE_HEADER_MAGIC) { snprintf(err, n, "not an app image (a full flash image? use c128-wifikey.bin)"); goto fail; }
         if (h->chip_id != CONFIG_IDF_FIRMWARE_CHIP_ID) { snprintf(err, n, "built for another chip (id %d)", h->chip_id); goto fail; }
         if (!check_desc((const esp_app_desc_t *)(up_head + DESC_AT), err, n)) goto fail;
         esp_err_t e = esp_ota_begin(up_part, OTA_WITH_SEQUENTIAL_WRITES, &up_handle);
@@ -160,7 +160,7 @@ void ota_write_abort(void)
     unclaim();
 }
 
-// ---- the latest release, fetched by the dongle ------------------------------------------------
+// ---- the latest release, fetched by the WiFiKey ------------------------------------------------
 
 typedef struct {
     bool install, force;

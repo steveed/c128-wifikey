@@ -41,7 +41,7 @@ static const char TOOLS_JSON[] =
     "or all\"}},\"required\":[\"keys\"]}},"
 
     "{\"name\":\"set_lock\",\"description\":\"Turn SHIFT LOCK, CAPS LOCK or 40/80 on or off (saved on the "
-    "dongle; 40/80 takes effect at the next reset).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{"
+    "WiFiKey; 40/80 takes effect at the next reset).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{"
     "\"lock\":{\"type\":\"string\",\"enum\":[\"shift\",\"caps\",\"4080\"]},\"on\":{\"type\":\"boolean\"}},"
     "\"required\":[\"lock\",\"on\"]}},"
 
@@ -56,8 +56,8 @@ static const char TOOLS_JSON[] =
     "{\"name\":\"list_keys\",\"description\":\"Every key name press_keys and hold_keys accept.\","
     "\"inputSchema\":{\"type\":\"object\",\"properties\":{}}},"
 
-    "{\"name\":\"cancel\",\"description\":\"Stop whatever the dongle is typing, at once, and drop anything "
-    "queued behind it. Use it if a type_text call timed out (the dongle keeps typing after a client gives up) or "
+    "{\"name\":\"cancel\",\"description\":\"Stop whatever the WiFiKey is typing, at once, and drop anything "
+    "queued behind it. Use it if a type_text call timed out (the WiFiKey keeps typing after a client gives up) or "
     "the keys are going somewhere they shouldn't.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{}}}"
     "]";
 
@@ -226,7 +226,7 @@ char *mcp_handle(const char *body, size_t len, const mcp_backend_t *be)
         cJSON_AddStringToObject(result, "protocolVersion", ver);
         cJSON_AddObjectToObject(cJSON_AddObjectToObject(result, "capabilities"), "tools");
         cJSON *info = cJSON_AddObjectToObject(result, "serverInfo");
-        cJSON_AddStringToObject(info, "name", "c128-dongle");
+        cJSON_AddStringToObject(info, "name", "c128-wifikey");
         cJSON_AddStringToObject(info, "version", "1");
         cJSON_AddStringToObject(result, "instructions", INSTRUCTIONS);
     } else if (!strcmp(method, "ping")) {

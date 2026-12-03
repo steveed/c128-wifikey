@@ -188,7 +188,7 @@ label { color: var(--muted); font-size: 14px; display: inline-flex; gap: 6px; al
       <label>or upload <input type="file" id="fwfile" accept=".bin"></label>
       <button id="fwupload" disabled>Upload</button>
     </div>
-    <p class="small">Updates come from the project's latest GitHub release (<code>c128-wifikey.bin</code>), or a file you pick: <code>build/c128-wifikey.bin</code>, which <code>make ota</code> also sends. The WiFiKey restarts into it, and goes back to the version it had if the new one doesn't get back on Wi-Fi. Keys and settings stay.</p>
+    <p class="small"><i>Check for update</i> looks for a newer version online, and <i>Install</i> puts it on; or upload a <code>c128-wifikey.bin</code> from the <a href="https://github.com/steveed/c128-wifikey/releases">releases page</a>. It takes under a minute: the WiFiKey restarts, and if the new version can't get back on Wi-Fi it goes back to the one it had. Your settings, password and key maps stay.</p>
   </section>
 </main>
 <script>

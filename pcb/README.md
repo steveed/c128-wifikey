@@ -1,50 +1,50 @@
-# C128D wireless dongle
+# The WiFiKey's board
 
 A small board that plugs into the 128D's keyboard socket (on the computer's right side) and
 passes the keyboard straight through.  An ESP32-S3 on it drives a CH446Q crosspoint on the
-host lines, so keys can come from the rev 3 keyboard over the radio, from an app on a Mac
-(USB-C), or from a USB keyboard (USB-A).  The plan and every decision behind it are in
-[docs/wireless-128d.md](../docs/wireless-128d.md).
+host lines, so keys can come from Wi-Fi (the web page, MCP), from a Mac over USB-C, or from a
+USB keyboard (USB-A).  The plan and every decision behind it are in
+[docs/design.md](../docs/design.md).
 
-Status (2026-11-27): **schematic generated and ERC-clean; footprints drawn; board placed and
-routed (autorouted, the USB nets at J1 and U5 finished by hand); DRC clean and matching the
-schematic; breadboard version and its firmware written, not yet tried on a 128D.**
+Status: **ordered from JLCPCB, assembled, on 2026-12-01.**  The schematic is generated and
+ERC-clean; the board is placed and routed (autorouted, the USB nets at J1 and U5 finished by
+hand), DRC-clean and matching the schematic.  The files here are what was fabricated (as
+`c128-dongle`, the board's name then): a change from here is a new revision.
 
-A breadboard version from the bench parts (a devkit and a CH446Q on its adapter, on a ribbon
-to the 128D's DB25) types on a 128D from a terminal on the Mac, to test the matrix and the key
-combinations first; the pass-through, lock lines and RESTORE come in a second stage.  Wiring,
-firmware and tests are in [bench/README.md](bench/README.md).
+The breadboard version from the bench parts (a devkit and a CH446Q on its adapter, on a ribbon
+to the 128D's DB25) runs the firmware today; wiring and tests are in
+[bench/README.md](../bench/README.md).
 
 ## Files
 
 | File | What |
 |---|---|
-| `pcb/tools/gen_sch.py` | writes the schematic: `c128-dongle.kicad_sch`, `mcu.kicad_sch`, `host.kicad_sch`, the project symbol library and both library tables |
-| `pcb/c128-dongle.kicad_sch` | root sheet |
+| `pcb/tools/gen_sch.py` | writes the schematic: `c128-wifikey.kicad_sch`, `mcu.kicad_sch`, `host.kicad_sch`, the project symbol library and both library tables |
+| `pcb/c128-wifikey.kicad_sch` | root sheet |
 | `pcb/mcu.kicad_sch` | ESP32-S3-MINI-1, USB-C and USB-A behind the CH442E switch, the SY6280AAC USB-A power switch, the 5 V entry and the 3.3 V LDO, status LED, buttons, UART pads |
 | `pcb/host.kicad_sch` | the keyboard's crosspoint circuit (CH446Q, lock-line and RESTORE FETs, sense diode, LED buffer) and the two DB25s |
 | `pcb/c128rev3.kicad_sym`, `pcb/sym-lib-table` | project symbols: CH446Q, CH442E, SY6280AAC |
-| `pcb/fp-lib-table` | the keyboard's footprint library (for the USB-C) and `dongle.pretty` |
-| `pcb/tools/gen_board.py` | writes `c128-dongle.kicad_pro` and `.kicad_dru` from the keyboard's (same rules, the dongle's sheets and power nets), and once the 65 x 45 mm 4-layer board with its outline; it will not overwrite the board |
-| `pcb/c128-dongle.kicad_pro`, `.kicad_dru`, `.kicad_pcb` | the project, its J1 USB-C rule, and the board (hand-edited from here: F8 brings the parts in) |
-| `pcb/tools/gen_fp.py` | writes the two edge-straddle DB25 footprints into `dongle.pretty` |
-| `pcb/dongle.pretty/` | the USB-A (JLCPCB's own C8328 footprint, via easyeda2kicad 1.0.1, checked against the datasheet; peg holes made non-plated, shell pads named SH) and the two DB25s (from `gen_fp.py`) |
+| `pcb/fp-lib-table` | the keyboard's footprint library (for the USB-C) and `wifikey.pretty` |
+| `pcb/tools/gen_board.py` | writes `c128-wifikey.kicad_pro` and `.kicad_dru` from the keyboard's (same rules, the WiFiKey's sheets and power nets), and once the 65 x 45 mm 4-layer board with its outline; it will not overwrite the board |
+| `pcb/c128-wifikey.kicad_pro`, `.kicad_dru`, `.kicad_pcb` | the project, its J1 USB-C rule, and the board (hand-edited from here: F8 brings the parts in) |
+| `pcb/tools/gen_fp.py` | writes the two edge-straddle DB25 footprints into `wifikey.pretty` |
+| `pcb/wifikey.pretty/` | the USB-A (JLCPCB's own C8328 footprint, via easyeda2kicad 1.0.1, checked against the datasheet; peg holes made non-plated, shell pads named SH) and the two DB25s (from `gen_fp.py`) |
 
 ## The schematic is generated
 
 ```
-docker compose run --rm -e KICAD_SYMBOLS=/usr/share/kicad/symbols kicad python3 dongle/pcb/tools/gen_sch.py
+docker compose run --rm -e KICAD_SYMBOLS=/usr/share/kicad/symbols kicad python3 pcb/tools/gen_sch.py
 ```
 
-Change the script, not the sheets: every run rewrites them.  The host side is not copied from
-the keyboard but called: the script imports `pcb/tools/gen_sch.py` and runs its
-`crosspoint_core()`, so the CH446Q, the FETs, the sense diode and the LED buffer are the same
+Change the script, not the sheets: every run rewrites them.  The host side is the LED
+keyboard's circuit, called rather than redrawn: the script imports `rev3_sch.py` (the
+[C128 LED keyboard](https://github.com/steveed/c128-led-keyboard)'s schematic generator, copied here) and runs its `crosspoint_core()`, so the CH446Q, the FETs, the sense diode and the LED buffer are the same
 parts, references and nets on both boards, on the same ESP32 pins.  The two DB25s take their
 pin assignment from the keyboard's `HOST_PINS` table, converted to D-sub numbering.
 
 ## The DB25 footprints
 
-`docker compose run --rm kicad python3 dongle/pcb/tools/gen_fp.py` writes both, from FCI drawing
+`docker compose run --rm kicad python3 pcb/tools/gen_fp.py` writes both, from FCI drawing
 C-DSUB-0064 (`pcb/datasheets/FCI-C-DSUB-0064.pdf`), size 25: 2.76 mm pitch, 2.84 mm between the
 cup rows (a 1.6 mm board fits between them), cups about 7.4 mm behind the insulator.
 
@@ -52,8 +52,8 @@ cup rows (a 1.6 mm board fits between them), cups about 7.4 mm behind the insula
   inside the board edge (y = 0 in the footprint; the connector hangs off at y < 0).
 - Seen from the solder side with the 13-pin row on top, a plug has pin 1 on the right and a
   socket on the left, so `DB25_Pins_*` (J2) has pin 1 at +x and `DB25_Socket_*` (J3) at -x.
-- The D shell goes in one way only, so the 128D's socket decides which way up the dongle
-  sits: with its 13-pin row at the top, the dongle's F.Cu face is up.
+- The D shell goes in one way only, so the 128D's socket decides which way up the WiFiKey
+  sits: with its 13-pin row at the top, the WiFiKey's F.Cu face is up.
 - Fab: insulator, flange with its jackscrew holes (47.04 mm apart) and the D shell; a dashed
   line on Dwgs.User marks the board edge.
 
@@ -67,13 +67,13 @@ cup rows (a 1.6 mm board fits between them), cups about 7.4 mm behind the insula
   not route on two signal layers; with three, only the USB nets at J1 and the CH442E were left
   (the USB-C's A/B crossing is hand-routed, as on the keyboard).
 - **Placement:** the connectors, the ESP32, the buttons and the status LED placed by hand and
-  locked; the rest by KiCadRoutingTools' placer (`krt` container) with ICs on top and the
+  locked; the rest by KiCadRoutingTools' placer (the LED keyboard repo's `krt` container) with ICs on top and the
   resistors, capacitors, transistors and diodes underneath at 0 or 90 degrees, each IC's
-  decaps under it.  Seed 0 of 12 (second round, `build/placement-dongle/round2/`, not
+  decaps under it.  Seed 0 of 12 (second round, `build/placement-dongle/round2/` in the LED keyboard repo, not
   committed), judged by a quick route; Q2 then moved clear of J3's courtyard, which the
   placer's legality check missed.
 - **Silkscreen:** `docker compose run --rm kicad python3 pcb/tools/silk.py
-  dongle/pcb/c128-dongle.kicad_pcb` (the keyboard's tool) moved the references DRC flagged,
+  pcb/c128-wifikey.kicad_pcb` (the LED keyboard's tool, shared) moved the references DRC flagged,
   put TP2's, R1's and LED1's pin-1 mark on the fab layer (no clear spot near them), and trimmed
   J4's flange and U1's antenna outline where they run past the board edge, and J4's lines over
   its shield pads.  So J4 no longer matches its library copy (a DRC warning): don't update it
@@ -88,16 +88,16 @@ cup rows (a 1.6 mm board fits between them), cups about 7.4 mm behind the insula
 ## Ordering
 
 ```
-docker compose run --rm -e KICAD_CLI=kicad-cli kicad python3 pcb/tools/fab.py dongle/pcb/c128-dongle.kicad_pcb
+docker compose run --rm -e KICAD_CLI=kicad-cli kicad python3 pcb/tools/fab.py
 ```
 
-writes `dongle/pcb/fab/` (untracked): the gerbers zip, BOM and CPL, as for the keyboard (see
-`pcb/README.md`).  J2 and J3, the DB25s, are left to the builder.  Order a 4-layer board with
+writes `pcb/fab/` (untracked): the gerbers zip, BOM and CPL (`fab.py` is the LED keyboard's,
+shared).  J2 and J3, the DB25s, are left to the builder.  Order a 4-layer board with
 assembly on both sides.  Rotations were checked in JLCPCB's placement preview on 2026-11-27: the
 bottom side as written, the top with the corrections in `fab.py`'s `ROT_ADD_TOP` (U2-U8).
 U3's and U5's turn ("right 90" in the preview, taken as clockwise) is still to be confirmed on
 the next upload.  Quoted that day for five: about 175 USD for boards and assembly, plus 127 USD
-shipping and tariffs; to be ordered with the keyboard's next order to share the shipping.
+shipping and tariffs; ordered with the keyboard on 2026-12-01.
 
 ## Parts this board adds
 
@@ -114,10 +114,10 @@ LCSC numbers are in the script; check each on lcsc.com before ordering.
 
 ## Still open
 
-- **Power:** the 128D's +5 V on the keyboard socket feeds the dongle, with the ESP32's radio
+- **Power:** the 128D's +5 V on the keyboard socket feeds the WiFiKey, with the ESP32's radio
   peaks and a USB keyboard on top of the keyboard's own draw.  Measure what the 128D's
   keyboard 5 V delivers before relying on it without the USB-C.
-- **Routing:** KiCadRoutingTools' router (`krt`): `route_diff.py` for the three USB pairs, then
+- **Routing:** KiCadRoutingTools' router (the LED keyboard repo's `krt`): `route_diff.py` for the three USB pairs, then
   `route.py` on F.Cu, In2 and B.Cu at the board's rules (`--escalation board
   --no-fix-drc-settings`).  It cannot do the USB-C pair at J1 legally: J1's D+/D- pads are 0.3 mm
   wide, and the pair pass drops a 0.3/0.15 mm via into the pad to change layers (its own log calls
@@ -125,7 +125,6 @@ LCSC numbers are in the script; check each on lcsc.com before ordering.
   U5 sits between the USB-A and the USB-C, just in from the north edge (139, 83), where its
   lines to both ports are shortest.  The USB-C pair's layer change beside J1, its A7/B7 crossing
   and the last stubs into U5 were routed by hand.
-- **Firmware:** started for the breadboard (`firmware/main/dongle.c`, `make build-dongle`):
-  it types what the USB console sends, sharing the keyboard firmware's crosspoint and lock
-  drivers.  Still to come: the dongle board's own pins, the radio link from the keyboard, the
-  USB-A keyboard and the CH442E switch.
+- **Firmware:** runs on the breadboard today (`firmware/`).  Still to come for this board: its
+  own pins (`GPIO` in `tools/gen_sch.py`), the CH442E switch and USB-A power for host mode, the
+  MODE button, and the radio link from the keyboard.

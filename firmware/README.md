@@ -1,170 +1,70 @@
-# Rev 3 keyboard firmware
+# WiFiKey firmware
 
-ESP-IDF project for the ESP32-S3.  What is here today covers milestones 1 to 3 of the plan:
-scan the physical matrix, mirror it into the CH446Q crosspoint so the C128 sees the keys, the
-three lock keys as saved toggles, RESTORE sense and press, the LED engine (patterns, key
-actions, lock indicators, a current cap), and a console that prints key names and takes
-commands.  The rest of the feature list (command layer, macros, WiFi, USB keyboard mode,
-network keyboard) builds on this.
+ESP-IDF 5.4 project for the ESP32-S3.  It types on a C128 through the CH446Q crosspoint on the
+keyboard lines, from four ways in that share one core (`main/core.c`): the serial console, the
+web page, MCP for AI clients, and a USB keyboard.  It joins Wi-Fi from a phone (setup mode),
+signs in with a password, and updates itself over Wi-Fi from this repo's releases.
 
-## Development setup (macOS)
+Today it runs on the devkit build (an ESP32-S3-DevKitC-1 and a CH446Q on a breadboard,
+[bench/README.md](../bench/README.md)).  The board's own pins, its USB switch and its MODE
+button come with the boards.
+
+## Building
 
 Nothing installs on the host except Docker Desktop and, for flashing, a Python venv with
-`esptool` that the Makefile creates itself.
+`esptool` that the Makefile makes itself.
 
 1. Install Docker Desktop and start it.
-2. From this directory: `make build`.  The first run pulls Espressif's `espressif/idf`
-   image (about 2 GB) and compiles; later builds take under a minute thanks to the ccache
-   volume.  The build writes `build/c128kb.bin`.
-3. Plug the DevKitC-1 in by its **USB** port (the one labeled USB, not UART).  It shows up
-   as `/dev/cu.usbmodem*`.  `make flash` writes the bootloader, partition table and app.
-   If the board does not enter download mode by itself, hold BOOT, tap RESET, release BOOT,
-   then flash.
-4. `make monitor` opens the console (screen, 115200; quit with ctrl-a then k).  Press `?`.
+2. From this directory: `make build`.  The first run pulls Espressif's `espressif/idf` image
+   (about 2 GB); later builds take under a minute with the ccache volume.  It writes
+   `build/c128-wifikey.bin`.
+3. Plug the devkit in by its **USB** port.  `make flash` writes the bootloader, the partition
+   table, a blank `otadata` and the app (`build/flash_args`).  If it doesn't enter download mode
+   by itself, hold BOOT, tap RESET, let go of BOOT, then flash.
+4. `make monitor` opens the console (screen, 115200; quit with ctrl-a then k).  `ctrl-] ?`
+   lists the commands.
 
-`make build` is the bench rig (a devkit scanning the rev 2.3 board).  `make build-rev3`
-builds for the rev 3 board into `build-rev3/`, and `make build-dongle` the breadboard dongle
-into `build-dongle/` (see [dongle/bench/README.md](../dongle/bench/README.md)); flash either
-with `make flash BUILD=build-rev3` or `BUILD=build-dongle`.  The dongle can also update over Wi-Fi
-(`make ota`, [docs/dongle-ota.md](../docs/dongle-ota.md)); its build is the project `c128-dongle`, so
-it writes `build-dongle/c128-dongle.bin`.
+After the first USB flash, updates go over Wi-Fi: `make ota TOKEN=<key>`, the web page's
+*Firmware* panel, or the `update` command ([docs/ota.md](../docs/ota.md)).  `make test` runs the
+host tests in the container: the typist, the protocol, the USB key map and MCP.
 
-Tagging a commit `v*` (say `v0.2.0`) builds the firmware in CI and publishes it as a GitHub
-release (`.github/workflows/firmware-release.yml`): the dongle's app for updates over Wi-Fi, and
-full flash images of the dongle and the rev 3 keyboard for USB.
+`make menuconfig` opens ESP-IDF's configuration UI in the container; the settings that matter
+are pinned in `sdkconfig.defaults`, so a fresh checkout builds the same.  Builds and the
+toolchain live in the container so the host never drifts from CI; Docker Desktop on macOS can't
+pass a USB device into a container, so flashing and the monitor run a host-side esptool.
 
-`make menuconfig` opens ESP-IDF's configuration UI in the container; the settings that
-matter are pinned in `sdkconfig.defaults` so a fresh checkout builds identically.
+## Releases
 
-Why the split: builds, package management and the toolchain live in the container so the
-host never drifts from what CI would run.  Docker Desktop on macOS cannot pass a USB device
-into a container, so the two steps that touch the port (flash, monitor) run on the host with
-the smallest possible tool.
+Pushing a tag `v*` runs `.github/workflows/firmware-release.yml`: it builds in
+`espressif/idf:release-v5.4`, checks the build reports the tag as its version, and publishes
+`c128-wifikey.bin` (the app, which `update` fetches; the name must stay) and
+`c128-wifikey-full.bin` (the whole flash, for USB at 0x0).
 
-## Simulator (no hardware needed)
-
-`make build-wokwi` builds a variant for the [Wokwi](https://wokwi.com) simulator: UART0
-console instead of USB, and the twelve columns driven straight from GPIO instead of through
-the decoder.  `wokwi/` holds the diagram (virtual keys, lock buttons, RESTORE, indicator LEDs
-on the gate pins, a logic analyzer on the CH446Q lines) and its README explains how to run it.
-It uses its own `build-wokwi/` directory and `sdkconfig`, so it never disturbs the hardware
-build.  `make sim` runs it headless with the console on your terminal, and `make sim-test`
-runs a scripted press of every button and fails if the console does not report each one.
-
-## Layout
+## Files
 
 | File | What |
 |---|---|
-| `main/pins.h` | the GPIO plan, identical for the rev 3 board and the devkit rig |
-| `main/matrix.c` | 1 kHz scan through the column decoder, 5 ms debounce; `MATRIX_DIRECT_COLUMNS` drives the columns straight from GPIO for the simulator |
-| `main/ch446q.c` | CH446Q serial-mode driver: 7 address bits on CS/CK, DAT, STB pulse; RST |
-| `main/locks.c` | SHIFT LOCK (left-shift crosspoint held), CAPS LOCK and 40/80 (open-drain gates), state in NVS; RESTORE sense/drive |
-| `main/keymap.h` | scanned (row, col) to key legend and host position, bench and rev 3 layouts, generated by `tools/gen_keymap.py` from `layout/switches.json` |
-| `main/crosspoint_map.h` | which CH446Q X/Y pin carries each host column/row: in order on the bench rig, routing order on rev 3; generated by `tools/gen_keymap.py` from `pcb/tools/pinmaps.json` |
-| `main/led_engine.c` | the LED engine's frame maths: patterns, key actions, lock indicators, brightness, gamma, current cap; no ESP-IDF calls, tested on the host (`test/`) |
-| `main/leds.c` | the LED task: a frame every 20 ms, key events from the scan task through a queue, settings in NVS |
-| `main/ws2812.c` | SK6812 chain over RMT (10 MHz, GRB, 80 us reset) |
-| `main/led_map.h` | which LED sits under each key, where every LED is, the lock keys' LEDs; rev 3 chain and bench strip, generated by `tools/gen_keymap.py` |
-| `main/main.c` | tasks: scan/mirror, console |
-| `main/dongle.c` | the breadboard dongle's app instead of `main.c` (`make build-dongle`): the USB console, raw keys and `ctrl-]` commands, and the line protocol's transport |
-| `main/wifi.c` | the dongle's Wi-Fi: joins the network saved with the protocol's `wifi` command or setup mode, as `c128-dongle.local` (espressif/mdns from the component registry, `main/idf_component.yml`) |
-| `main/web.c`, `main/web/index.html` | the dongle's web page and `POST /api/cmd` (protocol lines in, `ok`/`err` lines streamed back) |
-| `main/web/keymap.html` | `/keymap`: the USB keyboard's map drawn as both keyboards, from `GET /api/keymap`; live keys pushed on the `/api/live` WebSocket (`/api/kbd` to poll) |
-| `main/mcp.c` | MCP for the dongle (`POST /mcp`): JSON-RPC, nine tools onto the core; no ESP-IDF calls, tested on the host with ESP-IDF's cJSON (`test/test_mcp.c`) |
-| `main/auth.c` | the dongle's key for the web page, `/api` and `/mcp`, made on first boot and kept in NVS, and the password that signs in for it (PBKDF2-SHA256, salted) |
+| `main/main.c` | starts everything; the serial console (raw keys and `ctrl-]` commands) and the line protocol's transport |
+| `main/core.c` | the command core: typing, keys held, locks, RESTORE and the typing settings, behind one lock so the ways in never interleave keys |
+| `main/typist.c` | terminal bytes (letters, symbols, escape sequences, UTF-8 £ and π, listing tokens such as `{CLR}` `{RED}` `{CBM-A}` `{3 DOWN}`) to C128 keys and modifiers; no ESP-IDF calls, tested on the host |
+| `main/proto.c` | the line protocol for programs (`ctrl-] p`): one command per line, `ok`/`err` replies; tested on the host |
+| `main/keymap.h` | the C128's matrix in its own order: each key's legend and crosspoint |
+| `main/ch446q.c`, `main/crosspoint_map.h` | the CH446Q's serial-mode driver, and which of its pins carries each C128 row and column |
+| `main/locks.c` | SHIFT LOCK (the left-shift crosspoint held), CAPS LOCK and 40/80 (open-drain gates), saved in NVS; RESTORE sense and press |
+| `main/pins.h` | the devkit build's GPIO plan |
+| `main/wifi.c` | Wi-Fi: joins the saved network as `c128-wifikey.local` (espressif/mdns), and setup mode's own network |
 | `main/setup.c`, `main/web/setup.html` | setup mode: an open network of its own and a captive page to join Wi-Fi and set the password from a phone (PAIR held 3 s, or no network saved) |
-| `main/core.c` | the dongle's command core: typing, keys held, locks, RESTORE and the typing settings, behind one lock so the console and (next) the web page and MCP never interleave keys |
-| `main/usbkbd.c` | the dongle's USB keyboard (`ctrl-] U`, host mode): the USB host stack with hub support and Espressif's HID host driver (espressif/usb_host_hid), boot protocol |
-| `main/hidmap.c` | the USB keyboard's maps (symbolic, positional) and the engine that turns each report into crosspoints; no ESP-IDF calls, tested on the host (`test/test_hidmap.c`) |
-| `main/proto.c` | the dongle's line protocol for programs (`ctrl-] p`): one command per line, `ok`/`err` replies; no ESP-IDF calls, tested on the host (`test/test_proto.c`) |
-| `tools/ultimate_mcp.py` | an MCP server for an Ultimate-II+ / II+L / Ultimate 64 (REST API): run PRGs, mount disks, reset, and `read_screen` to see the 40-column screen; standard library only, `--selftest` |
+| `main/web.c`, `main/web/index.html` | the web page and `POST /api/cmd` (protocol lines in, `ok`/`err` lines streamed back) |
+| `main/web/keymap.html` | `/keymap`: the USB keyboard's map drawn as both keyboards; live keys on the `/api/live` WebSocket |
+| `main/auth.c` | the key for the web page, `/api` and `/mcp`, made on first boot and kept in NVS, and the password that signs in for it (PBKDF2-SHA256, salted) |
+| `main/mcp.c` | MCP (`POST /mcp`): JSON-RPC, the typing tools onto the core; tested on the host with ESP-IDF's cJSON |
+| `main/usbkbd.c` | a USB keyboard (`ctrl-] U`, host mode): the USB host stack with hub support and Espressif's HID host driver, boot protocol |
+| `main/hidmap.c` | the USB keyboard's maps (symbolic, positional) and the engine that turns each report into crosspoints; tested on the host |
+| `main/ota.c` | updates over Wi-Fi: `POST /api/ota` uploads, `update` fetches the latest release, and a new app is kept only once it is back on Wi-Fi |
+| `sdkconfig.defaults`, `partitions.csv` | ESP32-S3, 8 MB flash, the UART console with USB as a second output, two app slots and rollback |
 | `tools/c128.py` | the protocol from the Mac (`make c128 ARGS='file game.bas'`): types a listing line by line, waiting for each `ok` |
-| `main/typist.c` | terminal bytes (letters, symbols, escape sequences, UTF-8 £ and π, listing tokens such as `{CLR}` `{RED}` `{CBM-A}` `{3 DOWN}`) to C128 keys and modifiers; no ESP-IDF calls, tested on the host (`test/test_typist.c`) |
-| `sdkconfig.defaults`, `partitions.csv` | ESP32-S3, 8 MB flash, USB Serial/JTAG console, NVS + app + storage partitions |
-| `sdkconfig.dongle`, `partitions-dongle.csv` | the dongle on top: UART console, two app slots and rollback for updates over Wi-Fi |
-| `main/ota.c` | the dongle's updates over Wi-Fi: `POST /api/ota` uploads, the `update` command fetches the latest GitHub release, and a new app is kept only once it is back on Wi-Fi |
+| `tools/ultimate_mcp.py` | an MCP server for an Ultimate-II+ / II+L / Ultimate 64 (REST API): run PRGs, mount disks, reset, and `read_screen` to see the 40-column screen; standard library only |
 
-## Console
-
-Single characters over the USB console:
-
-| Key | Does |
-|---|---|
-| `?` | list commands |
-| `d` | dump scan-pass time, lock state, RESTORE state and the keys currently down |
-| `S` `C` `8` | toggle SHIFT LOCK, CAPS LOCK, 40/80 (saved to NVS; 40/80 applies at the next C128 reset) |
-| `R` | press RESTORE for 100 ms through Q3 |
-| `r` | RUN/STOP + RESTORE |
-| `x` | open every crosspoint, then re-apply SHIFT LOCK |
-| `p` `o` | next / previous LED pattern |
-| `+` `-` | pattern brightness up / down (1-16) |
-| `>` `<` | animation speed up / down (1-10) |
-| `a` | next key action |
-| `]` `[` | key-action brightness up / down (1-16) |
-| `M` `m` | LED current cap +/- 50 mA |
-| `N` `n` | LED count +/- 1 (the bench strip, or a shorter test chain) |
-| `z` | LED settings back to defaults |
-| `l` | show the LED settings and the estimated current |
-
-Every debounced key change is printed as `down Return (1,0)`.  The LED commands stand in
-for the SHIFT LOCK command layer (milestone 4) until it exists.
-
-## LED engine
-
-`leds.c` draws a frame every 20 ms and sends it down the SK6812 chain (`PIN_LED_DATA`, through
-the 74AHCT1G125 to 5 V).  `led_engine.c` builds each frame in four layers:
-
-1. **Pattern**, at pattern brightness: 0 off, 1 white, 2 Commodore blue, 3 rainbow (across
-   the board), 4 rainbow wave, 5 color cycle, 6 breathe, 7 scanner, 8 twinkle, 9 rain,
-   10 plasma, 11 VIC-II rows (each key row a VIC-II color, rotating).
-2. **Key action**, at key-action brightness: 0 none, 1 flash white, 2 flash color, 3 ripple
-   (a ring spreading from the key), 4 cross (the key's row and column), 5 hold (lit while
-   held), 6 heat (each press warms the key, blue to red, cooling over seconds).  RESTORE
-   lights too, though it isn't in the matrix.
-3. **Locks**: the SHIFT LOCK, CAPS LOCK and 40/80 keys' own LEDs light while locked, and
-   toggling 40/80 strobes the board green (40 columns) or gray (80), as on the BlingBox.
-4. **Gamma and the current cap**: the estimated chain current (about 12 mA per color at full,
-   0.6 mA idle per LED) is held under the cap by scaling the whole frame.  The default cap is
-   500 mA; full white on all 92 LEDs would be over 3 A.
-
-Defaults: rainbow wave at brightness 6, speed 5, flash white at 12, cap 500 mA.  Settings are
-saved to NVS 2 s after the last change.  Patterns use each LED's place on the board
-(`led_map.h`), so waves and ripples run across the keyboard, not along the chain.  On the
-bench rig the chain is the 60-LED strip from the shopping list, and keys map onto it by
-position.
-
-`make test` runs the engine's tests on the host for both boards: dark when off, the cap holds,
-flashes fade, hold holds, ripples spread, lock LEDs and the 40/80 strobe, every animated
-pattern moves, and nothing freezes after weeks of uptime.  It also runs the dongle typist's
-tests: every key against the C128's matrix, SHIFT on capitals and symbols, Return, escape
-sequences, UTF-8 and the ctrl-] commands; the protocol's commands, escapes and key names; and MCP's requests and tools.
-
-## Matrix conventions
-
-The scanned matrix and the host matrix are different things.  `keymap.h` (generated by
-`tools/gen_keymap.py`) gives every scanned (row, column) its legend, `KEY_NAMES`, and what it
-does on the C128, `KEY_HOST`: a crosspoint `HOST(row, col)` (host columns 8..10 are the
-K0..K2 lines), a lock key, or nothing.  `on_key()` looks the position up and closes the
-crosspoint or toggles the lock.
-
-- **Bench rig** (default build): the rev 2.3 board is wired in the C128's own order, 8 x 12,
-  so scanned position n is host position n.  Column 11 is where rev 3 used to put the lock
-  keys; on the rev 2.3 board they are not scannable, so use the console commands instead.
-- **Rev 3** (`make build-rev3`, `BOARD_REV3`): 6 x 20 following the board's key rows and
-  columns (`pcb/tools/layout.py` `physical_matrix`), which keeps the matrix copper short.
-  The CH446Q's pins are wired in routing order too, so `ch446q_set(row, col)` takes host
-  row and column and looks up the chip's pins in `crosspoint_map.h`.
-  Columns 0-14 come from the 74HC154, 15-19 straight from GPIO 1, 2, 4, 5 and 6.  The rev 3
-  board's pins are picked for the layout (`pcb/tools/gen_sch.py` GPIO), so `main/pins.h` has
-  one block for it and one for the bench rig.
-
-RESTORE is not in either matrix.
-
-## The bench rig needs the decoder
-
-`MATRIX_DIRECT_COLUMNS` (one GPIO per column, no decoder) is for the Wokwi build only.  Its
-pin list uses the devkit's USB pins (19, 20), strapping pins (3, 45, 46) and, on R8 kits, the
-PSRAM bus (35-37): fine in the simulator, but on a real devkit it kills the console or stops
-the chip booting, so `matrix.c` refuses to build it with the USB console.  The devkit has no
-twelve spare safe pins once the crosspoint, lock and LED lines are taken, so wire the column
-decoder (two 74HC138s, or 74LS138s at 5 V; see the bench README).
+The shared drivers (`ch446q.c`, `locks.c`, `keymap.h`, `typist.c`) started in the
+[C128 LED keyboard](https://github.com/steveed/c128-led-keyboard)'s firmware, where the same
+crosspoint circuit sits on the keyboard.

@@ -1,6 +1,6 @@
-# Dongle case
+# WiFiKey case
 
-A two-piece printed case for the wireless dongle ([../pcb](../pcb)): a **lid** with the top and
+A two-piece printed case for the wireless WiFiKey ([../pcb](../pcb)): a **lid** with the top and
 all four walls, and a flat **base** held to it by four M2 screws.  About 81 x 59 x 18.5 mm, plus
 the two D shells sticking out of the ends.
 
@@ -18,7 +18,7 @@ button).
   pocket behind the flange.  The keyboard cable's thumbscrews screw into them, as on the 128D.
 - **Computer end (J2, male):** nothing on the face.  J2's flange has to sit against the tips of
   the 128D's own standoffs, so the face has 6.2 mm clearance notches for them, which also stop
-  the dongle twisting; the DB25's friction holds it in.  Each notch runs into the D-shell
+  the WiFiKey twisting; the DB25's friction holds it in.  Each notch runs into the D-shell
   opening, which is open on the lid's print top, so nothing needs supports.  It doesn't screw
   in: jackscrew heads would fit behind the flange (about 0.25 mm from the insulator), but
   there's no way to turn them.  The keyboard end's standoffs sit on the same axis, a thumbwheel
@@ -34,8 +34,8 @@ button).
   it's trapped once the base is on.  Its length assumes the LED's top is 1.0 mm above the
   board: check that on the real part.
 - **Lettering:** MODE and PAIR over the buttons, and the C= logo with "C128 WIFIKey", inlaid
-  0.6 mm into the top as a second colour (`inlay`).  The text is Michroma, from the keyboard
-  case's `case/fonts/`.
+  0.6 mm into the top as a second colour (`inlay`).  The text is Michroma (`fonts/`), as on the
+  LED keyboard's case.
 - **Antenna:** the ESP32 module's antenna overhangs the board's south edge by 5 mm; the case
   leaves 0.55 mm round it and keeps the screws away from it.
 
@@ -58,12 +58,13 @@ base and its four screws.
 
 ## Building and checking
 
-`make` here (or `make dongle-case` at the top) rebuilds the STLs and the preview in the
-openscad container.  The lettering is Michroma, from the keyboard case's `case/fonts/`, and the
-C= logo is the keyboard badge's (`cbm_logo2d` in `case/c128d_case.scad`).
+`make` here rebuilds the STLs and the preview in the
+openscad container.  The lettering is Michroma (`fonts/`, SIL Open Font License), as on the LED
+keyboard's case, and the C= logo is the keyboard badge's (`cbm_logo.scad`, from its `case/c128d_case.scad`).
 
-The case is checked against the board's own parts: `make models` exports each part's 3D model
-from KiCad (kicad container) into `build/dongle-case/parts/`, untracked, and `make check`
+The case is checked against the board's own parts: each part's 3D model, exported from KiCad
+(kicad container) into `build/case/parts/` (untracked, as is the whole board as
+`build/case/full.stl`), and `make check`
 intersects the hulled models, the board and simple blocks for the DB25s (from FCI
 C-DSUB-0064, which have no models) with the lid and the base.  It should come back empty, or a
 few zero-volume contacts where the posts touch the board and the light pipe rests on the LED.

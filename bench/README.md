@@ -1,6 +1,6 @@
-# Breadboard dongle: a devkit and a CH446Q on the 128D's keyboard port
+# Breadboard WiFiKey: a devkit and a CH446Q on the 128D's keyboard port
 
-The dongle's core on a breadboard, from the bench parts: an ESP32-S3 devkit drives a CH446Q
+The WiFiKey's core on a breadboard, from the bench parts: an ESP32-S3 devkit drives a CH446Q
 whose switches sit across the 128D's keyboard rows and columns, and types whatever is sent to
 it over the devkit's USB console from a terminal on the Mac.
 
@@ -10,13 +10,12 @@ Mac (screen) ──USB──► ESP32-S3 devkit ──IO12/38/39/40──► CH4
 
 **Stage 1 (this page):** that chain, to prove the matrix and the key combinations: every
 key, SHIFT, CTRL and C= chords, RUN/STOP, the cursor and function keys, and the CH446Q's
-on-resistance against a live 128D's scan (plan proof 3, on the machine the dongle is for).
+on-resistance against a live 128D's scan (plan proof 3, on the machine the WiFiKey is for).
 Three 2N7000s add CAPS LOCK, 40/80 and RESTORE.  **Stage 2, later:** the 128D's own keyboard
 passed through on the same ribbon, and RESTORE sense; see the end of this page.
 
-It uses the bench rig's pins (`firmware/main/pins.h`, bench block; the same CH446Q wiring as
-[pcb/bench/README.md](../../pcb/bench/README.md)), so the breadboard can grow into the full
-bench rig later.
+Its pins are `firmware/main/pins.h`: the same CH446Q wiring as the LED keyboard's bench rig
+([c128-led-keyboard, pcb/bench/README.md](https://github.com/steveed/c128-led-keyboard/blob/main/pcb/bench/README.md)).
 
 ## Parts
 
@@ -32,8 +31,8 @@ other, both with the red stripe (conductor 1) at pin 1.
 - The IDC DB25 takes 25 conductors: split conductor 26 back from the ribbon where it is
   crimped.
 - An IDC DB25 puts conductor n on D-sub pin (n + 1) / 2 for odd n and 13 + n / 2 for even n.
-  Conductor n is socket pin n, so the socket's pinout is the rev 3 board's J2 (`HOST_PINS` in
-  `pcb/tools/gen_sch.py`) and the table below.
+  Conductor n is socket pin n, so the socket's pinout is the LED keyboard's J2 (`HOST_PINS` in
+  `pcb/tools/rev3_sch.py`) and the table below.
 - **Meter it before it meets the 128D:** each DB25 pin to its socket pin from the table, then
   each pin to its neighbours for shorts.
 - At the breadboard end, push male-to-male jumpers straight into the socket's holes.  (A box
@@ -152,13 +151,13 @@ CH446Q's RST is held by the pull-up (and then by the ESP32) while the 128D boots
 From `firmware/`:
 
 ```
-make build-dongle
-make flash BUILD=build-dongle
+make build
+make flash
 make monitor
 ```
 
 After that, updates can go over Wi-Fi: `make ota TOKEN=<key>`, the web page's *Firmware*
-panel, or the latest GitHub release with `update` ([docs/dongle-ota.md](../../docs/dongle-ota.md)).
+panel, or the latest GitHub release with `update` ([docs/ota.md](../docs/ota.md)).
 
 The console is then the 128D's keyboard: each character typed in `screen` (or pasted) is typed
 on the C128.  Lower-case letters type the key alone and upper case types SHIFT with it, as on
@@ -179,11 +178,11 @@ magazines or by petcat pastes as it is: `{CLR}` `{HOME}` `{UP}` `{DOWN}` `{LEFT}
 `{SHIFT-*}`.  A count repeats it: `{3 DOWN}`, `{8 SHIFT-*}`.  Case and spaces inside the braces
 don't matter.  `{F1}` and the other function keys aren't tokens: the C128's F keys type their
 KEY strings, not the codes a C64 listing means.  An unknown token is reported and skipped.
-`make c128 ARGS='file ../dongle/bench/tokens.bas'` types a sample with colors, reverse,
+`make c128 ARGS='file ../bench/tokens.bas'` types a sample with colors, reverse,
 cursor moves and a box of line graphics.  `screen` keeps ctrl-A for
 itself: type ctrl-A then `a` to send CTRL+A to the C128.
 
-`ctrl-]` then one character is a command for the dongle:
+`ctrl-]` then one character is a command for the WiFiKey:
 
 | Key | Does |
 |---|---|
@@ -196,7 +195,7 @@ itself: type ctrl-A then `a` to send CTRL+A to the C128.
 | `T` | type the test line (below) |
 | `+` `-` | type slower / faster (each key held 40 ms and released 30 ms by default) |
 | `C` | toggle CAPS LOCK (Q2; saved) |
-| `8` | toggle 40/80 (Q1; saved, applies at the next reset; off at the dongle's first boot) |
+| `8` | toggle 40/80 (Q1; saved, applies at the next reset; off at the WiFiKey's first boot) |
 | `R` `r` | press RESTORE for 100 ms (Q3); RUN/STOP + RESTORE |
 | `p` | switch to the line protocol for programs (below) |
 
@@ -230,7 +229,7 @@ make c128 ARGS='cmd "press shift+home" status'
 ```
 
 It waits for each line's `ok` before sending the next, so a listing of any length goes in
-without filling the dongle's buffer, and it leaves the dongle in raw mode for `make monitor`.
+without filling the WiFiKey's buffer, and it leaves the WiFiKey in raw mode for `make monitor`.
 
 ### Stopping it
 
@@ -239,24 +238,24 @@ and in the protocol; it never reaches the C128, and it drops the input queued be
 in `make c128`, the page's **Cancel** button (`POST /api/cancel`), or MCP's `cancel` tool.  The
 key down is let go at once, the rest is dropped, and the command answers `err cancelled`; web
 and MCP requests still waiting their turn answer the same.  This matters because a client that
-gives up (an MCP call that times out) doesn't stop the dongle, which would otherwise type to
+gives up (an MCP call that times out) doesn't stop the WiFiKey, which would otherwise type to
 the end.  The web server answers status and cancel while it types: requests that type run in a
 worker task, one at a time.
 
 ### Wi-Fi and the web page
 
-The dongle joins your network and serves a page for typing without a terminal.
+The WiFiKey joins your network and serves a page for typing without a terminal.
 
-**Setup mode, from a phone.**  A dongle with no network saved starts it by itself; holding PAIR
+**Setup mode, from a phone.**  A WiFiKey with no network saved starts it by itself; holding PAIR
 (BOOT on the devkit) for 3 seconds starts it any time, and `ctrl-] W` on the console too.  The
-dongle then runs an open network of its own, `C128-Dongle-XXXX`.  Join it and the phone opens
-the setup page (every DNS name answers with the dongle, at 192.168.4.1): pick your network, give
-its password and a password for the dongle (8 characters or more), and *Join*.  The page shows
-the dongle's address once it is on your network.  A join is tried first and saved only once it
+WiFiKey then runs an open network of its own, `C128-WiFiKey-XXXX`.  Join it and the phone opens
+the setup page (every DNS name answers with the WiFiKey, at 192.168.4.1): pick your network, give
+its password and a password for the WiFiKey (8 characters or more), and *Join*.  The page shows
+the WiFiKey's address once it is on your network.  A join is tried first and saved only once it
 works, so a wrong password leaves the old network in place.  Setup mode ends 10 minutes after it
 starts, or a minute after a join works; its pages answer only on its own network.
 
-Or set the network from the protocol (the password goes to the dongle only; it keeps it in its
+Or set the network from the protocol (the password goes to the WiFiKey only; it keeps it in its
 own flash):
 
 ```
@@ -264,14 +263,14 @@ make c128 ARGS='cmd "wifi MyNetwork mypassword"'      # quote a name with spaces
 make c128 ARGS='cmd wifi'                              # ok 192.168.1.20 MyNetwork
 ```
 
-Then open `http://c128-dongle.local/` (or the address).  The page pastes a listing (tokens
+Then open `http://c128-wifikey.local/` (or the address).  The page pastes a listing (tokens
 work, and a box for listings written in capitals), has buttons for RETURN, RUN/STOP, RUN/STOP
 + RESTORE, CLR, the cursor and F keys, the three locks, the typing speed, and a line for any
 protocol command.  Behind it, `POST /api/cmd` takes protocol lines in its body and streams back
 one `ok`/`err` line per command as each finishes; `GET /api/status` is the status line, now with
 `wifi=`.  `wifi off` forgets the network.
 
-**Signing in.**  The page asks for the dongle's password and the browser stays signed in.  A
+**Signing in.**  The page asks for the WiFiKey's password and the browser stays signed in.  A
 wrong one waits a second, and five in a row lock sign-in for a minute.  The page's *Access* panel
 changes the password and shows the **key** that MCP and scripts send (`Authorization: Bearer
 <key>`); setting or changing the password makes a new key, which signs out every browser and
@@ -281,10 +280,10 @@ new` replaces it.  Forgotten the password?  Setup mode sets a new one.
 ### MCP: an AI types on the C128
 
 `POST /mcp` speaks MCP (JSON-RPC over HTTP, one JSON response per request), so an AI client
-talks to the dongle with no computer program in between.  For Claude Code:
+talks to the WiFiKey with no computer program in between.  For Claude Code:
 
 ```
-claude mcp add --transport http c128 http://c128-dongle.local/mcp --header "Authorization: Bearer <key>"
+claude mcp add --transport http c128 http://c128-wifikey.local/mcp --header "Authorization: Bearer <key>"
 ```
 
 | Tool | Does |
@@ -293,7 +292,7 @@ claude mcp add --transport http c128 http://c128-dongle.local/mcp --header "Auth
 | `press_keys`, `hold_keys`, `release_keys` | keys by name, joined with `+` (`shift+home`, `all`) |
 | `set_lock` | SHIFT LOCK, CAPS LOCK, 40/80 on or off |
 | `restore`, `runstop_restore` | RESTORE; RUN/STOP + RESTORE |
-| `status`, `list_keys` | the dongle's state; every key name |
+| `status`, `list_keys` | the WiFiKey's state; every key name |
 | `cancel` | stop whatever is typing, and what is queued behind it |
 
 With an Ultimate-II+ (or II+L, or an Ultimate 64) in the expansion port, a second server lets the AI
@@ -336,7 +335,7 @@ devkit 5V pin ─┘ jumper to the OTG adapter's VBUS
 
 The devkit's USB port gives no 5 V, and a hub waits for 5 V on its upstream cable before it
 switches on, so jumper the devkit's **5V** pin (J1 pin 21) to VBUS of the OTG adapter (USB-A
-pin 1, an outer pin: meter it).  The hub's own supply powers the keyboard; the dongle board
+pin 1, an outer pin: meter it).  The hub's own supply powers the keyboard; the WiFiKey board
 switches 5 V to its USB-A itself.
 
 The keyboard types what its keys say (the **symbolic** map): shift-2 is @, shift-' is ", \\ is £.
@@ -359,12 +358,12 @@ SHIFT passed through, for games and C= graphics; the choice is saved.  The other
 Both maps are tables in `main/hidmap.c` (one entry per key, unshifted and shifted, each a C128
 key and whether it wants SHIFT), checked by `test/test_hidmap.c`.
 
-**Remapping.** `http://c128-dongle.local/keymap` draws both keyboards: keys held on the USB
+**Remapping.** `http://c128-wifikey.local/keymap` draws both keyboards: keys held on the USB
 keyboard light on each, live, and clicking (or pressing) a PC key shows what it types; click a
 C128 key to change it, set SHIFT, CTRL and C=, and *Save*.  The main page's *USB keyboard*
 panel does the same by name.  The protocol's `map` command does the same (`main/proto.h`): `map f9 help`,
 `map 2 noshift+2 noshift+@`, `map f9 default`, `map changed`, `map reset`.  Each map keeps its
-own changes, saved on the dongle; the maps can be edited in either USB mode.
+own changes, saved on the WiFiKey; the maps can be edited in either USB mode.
 
 ## Tests
 
@@ -431,7 +430,7 @@ Results on 2026-11-28:
 - **Pass-through:** crimp an IDC DB25 female about 15 cm along the same ribbon, red stripe at
   pin 1.  An IDC DB25 maps conductors to pins the same way male or female, so the two are wired
   pin for pin and the 128D's own keyboard plugs into it, in parallel with the crosspoint.
-- **Locks with the keyboard in:** the dongle build defaults 40/80 off, so the 128D's own 40/80
+- **Locks with the keyboard in:** the WiFiKey build defaults 40/80 off, so the 128D's own 40/80
   key still decides; the FETs can only pull a line low, so a key latched down on the keyboard
   cannot be released by them.
 - **RESTORE sense:** a 1N4148 from IO1 (anode) to socket pin 5 (cathode) lets the firmware see

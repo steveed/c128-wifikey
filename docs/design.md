@@ -1,8 +1,13 @@
-# Wireless 128D / DCR: dongle and battery board (idea, not designed)
+# Wireless 128D / DCR: WiFiKey and battery board
+
+The plan the WiFiKey came from, written in the [C128 LED keyboard](https://github.com/steveed/c128-led-keyboard)'s
+repository, kept here with its history.  The WiFiKey has since been designed, built on a breadboard
+and ordered (pcb/README.md); the keyboard's side, its radio link and the battery board are
+still ideas.
 
 A way to use the rev 3 keyboard with a 128D or 128DCR without the cable.  Nothing here is
 drawn yet.  The rule that shapes it: **the keyboard board stays the same**.  Every build, flat
-or 128D, wired or wireless, uses the one PCB; the wireless parts live in a dongle and in a
+or 128D, wired or wireless, uses the one PCB; the wireless parts live in a WiFiKey and in a
 battery board that is part of the case.
 
 ## The three parts
@@ -10,20 +15,20 @@ battery board that is part of the case.
 | Part | What it is | Power |
 |---|---|---|
 | Keyboard | the rev 3 board, unchanged; new firmware only | 5 V into its USB-C (J1) from the battery board |
-| Dongle | plugs into the 128D's front DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | the computer's +5 V on the DB25 |
+| WiFiKey | plugs into the 128D's front DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | the computer's +5 V on the DB25 |
 | Battery board | in the keyboard's case: a LiPo, a power-path charger, a 5 V boost, two USB-C ports | its cell, or USB when plugged in |
 
-The dongle and the battery board are separate boards that know nothing of each other.  The
-dongle is powered by the 128D (or its own USB-C); the battery board only ever feeds the
-keyboard.  The radio link between the keyboard and the dongle is all they share, and either
-can be built without the other: a dongle with a wired keyboard, or a battery keyboard with a
-dongle on a second 128D.
+The WiFiKey and the battery board are separate boards that know nothing of each other.  The
+WiFiKey is powered by the 128D (or its own USB-C); the battery board only ever feeds the
+keyboard.  The radio link between the keyboard and the WiFiKey is all they share, and either
+can be built without the other: a WiFiKey with a wired keyboard, or a battery keyboard with a
+WiFiKey on a second 128D.
 
-## Why a dongle works
+## Why a WiFiKey works
 
 The 128D scans its keyboard by driving the matrix lines and reading them back.  The CH446Q
 answers that scan by closing analog switches between lines, and holds that state on its own,
-so the keyboard only has to send "these keys are down" when something changes.  The dongle
+so the keyboard only has to send "these keys are down" when something changes.  The WiFiKey
 copies that into its own CH446Q.  A few milliseconds of radio delay is far shorter than the
 time between the computer's scans.
 
@@ -32,11 +37,11 @@ time between the computer's scans.
 - Each change of key state carries a sequence number.
 - A full-state resend goes out every few hundred milliseconds, so a lost packet cannot leave a
   key stuck down.
-- If the link goes quiet, the dongle releases every key.
-- RESTORE, CAPS LOCK and 40/80 are sent as state like any other key; the dongle drives those
+- If the link goes quiet, the WiFiKey releases every key.
+- RESTORE, CAPS LOCK and 40/80 are sent as state like any other key; the WiFiKey drives those
   lines with its FETs, as the keyboard does today.
 
-What a wireless build gives up: the dongle powers up on its own, after the computer, and
+What a wireless build gives up: the WiFiKey powers up on its own, after the computer, and
 there is no hard guarantee of zero latency.  Typing will not notice; joystick-style games on
 the keyboard are worth a test.
 
@@ -138,16 +143,16 @@ auto-off to work around.
 - **LED current on battery:** the firmware's LED current cap should come down on battery,
   whatever the boost is rated for.  The firmware cannot see the source by itself; the J4 link
   or a lower LED setting in wireless mode covers it.
-- **Idle drain:** the LED power switch (`docs/led-power-switch.md`) cuts the ~90 mA the dark
+- **Idle drain:** the keyboard's LED power switch ([docs/led-power-switch.md](https://github.com/steveed/c128-led-keyboard/blob/main/docs/led-power-switch.md)) cuts the ~90 mA the dark
   LEDs draw, which leaves the ESP32 and its radio.  Roughly, with the LEDs off a 5000 mAh cell
   lasts several days of normal use; with the LEDs lit at a modest level, 6-10 hours.
 - **Space:** the printed 128D case has about 31 mm of height at the rear, which fits a flat
   5000 mAh or larger pack.
 
-## Dongle hardware
+## WiFiKey hardware
 
 The user's direction (2026-11-27): a straight solder-cup DB25 straddles fingers on each end
-of the board, so the dongle passes the keyboard through; USB-C on one side, status LEDs on the
+of the board, so the WiFiKey passes the keyboard through; USB-C on one side, status LEDs on the
 other, and a 3D-printed clamshell snapped over the whole board.
 
 ```
@@ -164,7 +169,7 @@ other, and a 3D-printed clamshell snapped over the whole board.
 ### How it sits on the 128D
 
 The 128D's keyboard socket is on the computer's right side, about halfway back (the user,
-2026-11-27).  The dongle plugs in sideways, like an extension of the socket: the west DB25 in
+2026-11-27).  The WiFiKey plugs in sideways, like an extension of the socket: the west DB25 in
 the computer's side, the east DB25 facing out to the right for the keyboard cable, and the
 north edge toward the computer's rear.  So the USB cables run straight back alongside the case,
 clear of everything, and the status light on the south edge faces the front, where it can be
@@ -182,7 +187,7 @@ seen.
   2026-11-27).
 - **West DB25: male,** to the computer.  The 128D's keyboard socket is female.
 - **East DB25: female,** like the 128D's socket, for the keyboard cable's male plug, so a
-  keyboard plugs into the dongle exactly as it would into the computer.
+  keyboard plugs into the WiFiKey exactly as it would into the computer.
 - **Pass-through:** all 25 pins straight through between the two connectors, +5 V and GND
   included, so a wired keyboard is powered as normal.  The CH446Q taps the same matrix lines
   in parallel, the way the rev 3 board's crosspoint sits on the host lines.
@@ -217,15 +222,15 @@ seen.
 
 - **Fit:** two printed halves snap together over the whole board, with slots that capture
   the DB25 flanges, so the flanges take the plugging force, not the solder joints.
-- **Retention:** the flanges' 4-40 holes take jackscrews or hex standoffs, so the dongle can
-  screw to the computer and the keyboard cable can screw to the dongle.
+- **Retention:** the flanges' 4-40 holes take jackscrews or hex standoffs, so the WiFiKey can
+  screw to the computer and the keyboard cable can screw to the WiFiKey.
 - **Openings:** a cut-out for the USB-C on the north side, and the light pipe over the status
   LED on the south side.  Plastic is fine for the radio.
 
 ## USB: two ports, one switch
 
 The S3 has one USB transceiver: its USB is a device or a host, never both at once.  So the
-dongle has two ports and routes the S3 to one of them.
+WiFiKey has two ports and routes the S3 to one of them.
 
 - **USB-C, device mode (the default):** the Mac app (USB serial) and flashing.  The port is
   only ever a device, so its CC pins carry plain 5.1 k pull-downs, as on the keyboard.
@@ -249,25 +254,25 @@ dongle has two ports and routes the S3 to one of them.
 
 ## Pairing
 
-The user's flow (2026-11-27): press the dongle's pairing button, its light blinks, then press
+The user's flow (2026-11-27): press the WiFiKey's pairing button, its light blinks, then press
 RETURN on the keyboard.
 
 1. **The button opens pairing** for about 30 seconds.  The status light blinks, and the
-   dongle broadcasts a "pairing open" beacon over ESP-NOW.
+   WiFiKey broadcasts a "pairing open" beacon over ESP-NOW.
 2. **The keyboard answers at the next RETURN** (or keypad ENTER).  A keyboard that hears the
    beacon sends a pairing request instead of the key.  The first request wins.
 3. **Both sides store each other** (the other's MAC address and a shared ESP-NOW encryption
-   key, in NVS), so they find each other after a power cycle.  The dongle's light goes solid,
+   key, in NVS), so they find each other after a power cycle.  The WiFiKey's light goes solid,
    and the keyboard can flash its own LEDs to confirm.
 4. **The RETURN is not typed:** it is swallowed by the pairing, so the C128 never sees it.
 
 Pairing again replaces the stored partner.  A timeout with no RETURN closes pairing and
 leaves the old pairing in place.
 
-## The dongle on its own
+## The WiFiKey on its own
 
-The dongle does not care where key states come from: the C128 only sees switches closing
-between its matrix lines.  So anything that can tell the dongle's ESP32 "these keys are down"
+The WiFiKey does not care where key states come from: the C128 only sees switches closing
+between its matrix lines.  So anything that can tell the WiFiKey's ESP32 "these keys are down"
 can type on the computer: the keyboard over ESP-NOW, or an app on a Mac or PC.
 
 ### How an app talks to it
@@ -276,9 +281,9 @@ can type on the computer: the keyboard over ESP-NOW, or an app on a Mac or PC.
   commands such as `type 10 PRINT "HI"`, `press RETURN` or `hold SHIFT`.  The S3 has USB
   built in, so no extra chip is needed.
 - **Wi-Fi:** a small TCP or WebSocket server on the ESP32, so the app works across the room
-  with only the C128 powering the dongle.
+  with only the C128 powering the WiFiKey.
 - **A USB keyboard plugged straight in:** the S3's USB can act as a host and read a USB
-  keyboard on the dongle's USB-A, with no computer involved.  This is why the dongle uses the
+  keyboard on the WiFiKey's USB-A, with no computer involved.  This is why the WiFiKey uses the
   S3 rather than a C3.
 
 ### What it is good for
@@ -286,7 +291,7 @@ can type on the computer: the keyboard over ESP-NOW, or an app on a Mac or PC.
 - Pasting text: BASIC listings, or long commands typed from a file.
 - A Mac's or PC's keyboard as the C128's keyboard: the app forwards key presses.
 - Scripting: automated tests of software, reproducible key sequences, demos.
-- Controls the C128's own keyboard lacks: RESTORE, CAPS LOCK and 40/80 are lines the dongle
+- Controls the C128's own keyboard lacks: RESTORE, CAPS LOCK and 40/80 are lines the WiFiKey
   drives, so the app can set them too.
 
 ### Limits
@@ -296,17 +301,17 @@ can type on the computer: the keyboard over ESP-NOW, or an app on a Mac or PC.
   letters, so it types at about 15-25 characters a second at most.  Programs that read the
   matrix themselves (most games) see key presses directly.
 - **Character mapping:** PETSCII becomes matrix keys plus SHIFT or C= combinations, including
-  the graphics characters.  The rev 3 firmware's key map (`firmware/tools/gen_keymap.py`)
-  already has the C128's matrix.
-- **Power:** a dongle on USB and on the DB25 at once joins the two 5 V supplies through
+  the graphics characters.  The WiFiKey's key map (`firmware/main/keymap.h`, from the keyboard's
+  `gen_keymap.py`) has the C128's matrix.
+- **Power:** a WiFiKey on USB and on the DB25 at once joins the two 5 V supplies through
   diodes, as the keyboard's D1 and D2 do.
 
 ### With a real keyboard as well
 
-The C128's matrix is wired together, so the dongle's switches and a real keyboard's switches
+The C128's matrix is wired together, so the WiFiKey's switches and a real keyboard's switches
 can sit on the same lines at once.
 
-- **On a 128D:** the dongle's east DB25 passes the keyboard through, so the normal keyboard
+- **On a 128D:** the WiFiKey's east DB25 passes the keyboard through, so the normal keyboard
   plugs in behind it.
 - **On a flat C128:** the same circuit can sit on a small board at the internal keyboard
   header, alongside the stock keyboard.

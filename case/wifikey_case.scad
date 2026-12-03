@@ -1,6 +1,6 @@
-// dongle_case.scad
+// wifikey_case.scad
 //
-// Printable two-piece case for the wireless dongle (dongle/pcb): a lid with the top and all
+// Printable two-piece case for the wireless WiFiKey (WiFiKey/pcb): a lid with the top and all
 // four walls, and a base plate held to it by four M2 screws in heat-set inserts.  The board
 // with both DB25s soldered on drops into the upside-down lid: each connector's flange slides
 // down a slot in the lid's end wall, and the base closes the slots.
@@ -19,7 +19,7 @@
 //   part = "base"  the base plate, as printed
 //   part = "assembly"  both in place, for looking at
 //   part = "check" the case intersected with the assembled board's 3D models, which should be
-//                  empty (needs ../../build/dongle-case/full.stl, see README)
+//                  empty (needs ../build/case/full.stl, see README)
 //
 // Hardware: 4 x M2 x 3 heat-set inserts and 4 x M2 x 5 screws; for J3, two 4-40 hex standoffs
 // (female-male, 3/16" hex, the usual D-sub jackscrew kind) and two 4-40 hex nuts (3/16").
@@ -29,8 +29,8 @@ show_board = false;      // with part = "assembly": the board's 3D models from f
 
 $fn = 40;
 
-use <../../case/fonts/Michroma-Regular.ttf>   // the labels' face, as on the keyboard's badge
-use <../../case/c128d_case.scad>              // cbm_logo2d, the keyboard badge's C= logo
+use <fonts/Michroma-Regular.ttf>   // the labels' face, as on the keyboard's badge
+use <cbm_logo.scad>                          // cbm_logo2d, the C= logo, as on the keyboard's badge
 eps = 0.01;
 
 /* ------------------------------------------------ the board */
@@ -115,7 +115,7 @@ hole_y  = [db_y - fl_hole / 2, db_y + fl_hole / 2];   // -1.02 and 46.02
 // J2's face: room for the 128D's own standoffs (3/16" hex) to sit in
 so_clear_d = 6.2;
 
-echo(str("dongle case ", cx1 - cx0, " x ", cy1 - cy0, " x ", z1 - z0, " mm"));
+echo(str("WiFiKey case ", cx1 - cx0, " x ", cy1 - cy0, " x ", z1 - z0, " mm"));
 
 module rbox(x0, y0, x1, y1, za, zb_, r) {
     translate([0, 0, za]) linear_extrude(zb_ - za)
@@ -276,7 +276,7 @@ module base() {
     }
 }
 
-module board_models() { translate([-100, 125, -1.51]) import("../../build/dongle-case/full.stl"); }
+module board_models() { translate([-100, 125, -1.51]) import("../build/case/full.stl"); }
 
 if (part == "lid") translate([0, 0, z1]) rotate([180, 0, 0]) lid();
 else if (part == "inlay") translate([0, 0, z1]) rotate([180, 0, 0]) intersection() { inlay(); translate([cx0, cy0, z1 - inlay_d]) cube([cx1 - cx0, cy1 - cy0, inlay_d]); }

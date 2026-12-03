@@ -515,7 +515,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "c128-dongle.kicad_pro",
+    "filename": "c128-wifikey.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -761,8 +761,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "c128-dongle.kicad_sch",
-        "name": "c128-dongle",
+        "filename": "c128-wifikey.kicad_sch",
+        "name": "c128-wifikey",
         "uuid": "a561fc79-65f4-4640-8771-3b647f438d5a"
       }
     ],
@@ -772,7 +772,7 @@
   "sheets": [
     [
       "2550724e-c36d-53e4-841c-cd179429869b",
-      "c128-dongle"
+      "c128-wifikey"
     ],
     [
       "52969040-498d-5db9-a8b1-7b5c505a997d",

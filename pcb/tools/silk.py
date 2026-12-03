@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Tidy the silkscreen on pcb/C128-keyboard-rev3.kicad_pcb, or on the board given.
+"""Tidy the silkscreen on pcb/c128-wifikey.kicad_pcb, or on the board given.  From the LED keyboard
+(c128-led-keyboard, pcb/tools/silk.py).
 
     docker compose run --rm kicad python3 pcb/tools/silk.py [BOARD]
 
@@ -27,7 +28,7 @@ import tempfile
 import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BOARD = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), "C128-keyboard-rev3.kicad_pcb")
+BOARD = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), "c128-wifikey.kicad_pcb")
 KICAD_CLI = os.environ.get("KICAD_CLI", "kicad-cli")
 HIDE = ("LCSC", "Key")
 GAP = 0.15          # a moved text to other silk, a mask opening or a hole

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Generate the C128D wireless dongle's schematic (dongle/pcb/).
+"""Generate the C128D wireless WiFiKey's schematic (pcb/).
 
     docker compose run --rm -e KICAD_SYMBOLS=/usr/share/kicad/symbols kicad \\
-        python3 dongle/pcb/tools/gen_sch.py
+        python3 pcb/tools/gen_sch.py
 
-The plan is docs/wireless-128d.md.  The host side is the keyboard's own circuit: this script
-imports pcb/tools/gen_sch.py and calls its crosspoint_core(), so the CH446Q, the lock-line and
+The plan is docs/design.md.  The host side is the keyboard's own circuit: this script
+imports the LED keyboard's generator (rev3_sch.py, from c128-led-keyboard's pcb/tools/gen_sch.py) and calls its crosspoint_core(), so the CH446Q, the lock-line and
 RESTORE FETs, the RESTORE sense diode and the LED data buffer are the same parts, values,
 references and nets on both boards, and the firmware drives them the same way.  What is the
-dongle's own: the two DB25s (male to the 128D, female for the keyboard, every pin straight
+WiFiKey's own: the two DB25s (male to the 128D, female for the keyboard, every pin straight
 through), the ESP32-S3-MINI-1, the 5 V entry, the USB-C (device: the Mac and flashing) and USB-A
 (host: a USB keyboard) behind a CH442E switch, the status LED and the two buttons.
 
@@ -20,24 +20,24 @@ import sys
 import uuid
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-sys.path.insert(0, os.path.join(REPO, "pcb", "tools"))
+sys.path.insert(0, HERE)
 
-import gen_sch as G  # noqa: E402  the keyboard's generator: sheet builder, CH446Q, crosspoint core
+import rev3_sch as G  # noqa: E402  the LED keyboard's generator: sheet builder, CH446Q, crosspoint core
 import kisym as K  # noqa: E402
 
 OUT = os.path.normpath(os.path.join(HERE, ".."))
-PROJECT = "c128-dongle"
+PROJECT = "c128-wifikey"
 
 # the keyboard generator's module globals, pointed at this project
 G.PROJECT = PROJECT
 G.OUT_DIR = OUT
+# the seed of every UUID: named before the WiFiKey was, and kept so the board stays linked to the sheets
 G.UUID_NS = uuid.uuid5(uuid.NAMESPACE_DNS, "dongle.the-c128-keyboard-project")
 
 R_FP, C_FP, C_FP_1206 = G.R_FP, G.C_FP, G.C_FP_1206
-DB25_PINS_FP = "dongle:DB25_Pins_EdgeStraddle_1.6mm"      # male, to the 128D (gen_fp.py)
-DB25_SOCKET_FP = "dongle:DB25_Socket_EdgeStraddle_1.6mm"  # female, for the keyboard cable
-USB_A_FP = "dongle:USB_A_Jing_904-131A2032S10100"         # right-angle, lies flat
+DB25_PINS_FP = "wifikey:DB25_Pins_EdgeStraddle_1.6mm"      # male, to the 128D (gen_fp.py)
+DB25_SOCKET_FP = "wifikey:DB25_Socket_EdgeStraddle_1.6mm"  # female, for the keyboard cable
+USB_A_FP = "wifikey:USB_A_Jing_904-131A2032S10100"         # right-angle, lies flat
 LED_FP = "LED_SMD:LED_SK6812MINI_PLCC4_3.5x3.5mm_P1.75mm"
 
 # LCSC numbers for the parts this board adds (the shared ones are in G.LCSC).  Verify each on
@@ -122,10 +122,10 @@ G.PROJECT_SYMBOLS["c128rev3:CH442E"] = ch442e_symbol
 G.PROJECT_SYMBOLS["c128rev3:SY6280AAC"] = sy6280_symbol
 
 
-# --- the dongle's ESP32 pins -----------------------------------------------------------
+# --- the WiFiKey's ESP32 pins -----------------------------------------------------------
 
-# The host side keeps the keyboard's pins (pcb/tools/gen_sch.py GPIO), so one firmware module
-# drives the crosspoint on both boards.  The rest is the dongle's.
+# The host side keeps the keyboard's pins (rev3_sch.py GPIO), so one firmware module
+# drives the crosspoint on both boards.  The rest is the WiFiKey's.
 GPIO = {
     "IO0": "MCU_BOOT",          # BOOT at reset; the pairing button while running
     "IO1": "MCU_MODE",          # mode button: USB-C (Mac) or USB-A (keyboard)
@@ -160,9 +160,9 @@ def dsub_pins():
 # --- sheets ----------------------------------------------------------------------------
 
 def build_mcu(sh):
-    sh.text("C128D dongle: ESP32-S3, USB and power.  +5V_KB is the 128D's 5 V on DB25 pin 4; +5V_SYS is its OR with\n"
+    sh.text("C128D WiFiKey: ESP32-S3, USB and power.  +5V_KB is the 128D's 5 V on DB25 pin 4; +5V_SYS is its OR with\n"
             "the USB-C's VBUS; +3V3 feeds the ESP32 and the CH442E.  The CH442E routes the S3's one USB port to the\n"
-            "USB-C (device: the Mac app and flashing) or the USB-A (host: a USB keyboard).  See docs/wireless-128d.md.",
+            "USB-C (device: the Mac app and flashing) or the USB-A (host: a USB keyboard).  See docs/design.md.",
             (15, 15), 1.5)
 
     # ESP32-S3-MINI-1, PCB antenna (the keyboard has the -1U); same land pattern as the S2-MINI-1
@@ -306,9 +306,9 @@ def build_host(sh):
 
 
 def build_root(root, sheets):
-    root.text("C128D wireless dongle (draft).  Plugs into the 128D's keyboard socket and passes the keyboard through;\n"
+    root.text("C128D wireless WiFiKey (draft).  Plugs into the 128D's keyboard socket and passes the keyboard through;\n"
               "an ESP32-S3 drives a CH446Q crosspoint on the host lines from the radio keyboard, a Mac app or a USB keyboard.\n"
-              "See docs/wireless-128d.md.  Generated by dongle/pcb/tools/gen_sch.py: change the script, not the sheets.",
+              "See docs/design.md.  Generated by pcb/tools/gen_sch.py: change the script, not the sheets.",
               (20, 20), 1.8)
     x = 20
     for sub in sheets:
@@ -322,7 +322,7 @@ def build_root(root, sheets):
 
 
 def main():
-    root = G.Sheet(f"{PROJECT}.kicad_sch", "C128D wireless dongle", page=1)
+    root = G.Sheet(f"{PROJECT}.kicad_sch", "C128D wireless WiFiKey", page=1)
     mcu = G.Sheet("mcu.kicad_sch", "ESP32, USB and power", root.uuid, 2)
     host = G.Sheet("host.kicad_sch", "Crosspoint and host", root.uuid, 3)
     build_mcu(mcu)
@@ -342,11 +342,11 @@ def main():
         f.write(K.dump(lib) + "\n")
     with open(os.path.join(OUT, "sym-lib-table"), "w", encoding="utf-8") as f:
         f.write('(sym_lib_table\n  (version 7)\n  (lib (name "c128rev3")(type "KiCad")(uri "${KIPRJMOD}/c128rev3.kicad_sym")'
-                '(options "")(descr "dongle project symbols: CH446Q, CH442E, SY6280AAC"))\n)\n')
+                '(options "")(descr "WiFiKey project symbols: CH446Q, CH442E, SY6280AAC"))\n)\n')
     with open(os.path.join(OUT, "fp-lib-table"), "w", encoding="utf-8") as f:
         f.write('(fp_lib_table\n  (version 7)\n'
-                '  (lib (name "c128rev3")(type "KiCad")(uri "${KIPRJMOD}/../../pcb/c128rev3.pretty")(options "")(descr "the keyboard\'s footprints: USB-C"))\n'
-                '  (lib (name "dongle")(type "KiCad")(uri "${KIPRJMOD}/dongle.pretty")(options "")(descr "edge-straddle DB25s, USB-A"))\n)\n')
+                '  (lib (name "c128rev3")(type "KiCad")(uri "${KIPRJMOD}/c128rev3.pretty")(options "")(descr "the keyboard\'s footprints: USB-C"))\n'
+                '  (lib (name "wifikey")(type "KiCad")(uri "${KIPRJMOD}/wifikey.pretty")(options "")(descr "edge-straddle DB25s, USB-A"))\n)\n')
     print("wrote", root.filename, "and 2 sheets in", OUT)
 
 

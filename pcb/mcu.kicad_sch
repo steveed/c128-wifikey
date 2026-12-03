@@ -5167,7 +5167,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "C128D dongle: ESP32-S3, USB and power.  +5V_KB is the 128D's 5 V on DB25 pin 4; +5V_SYS is its OR with\nthe USB-C's VBUS; +3V3 feeds the ESP32 and the CH442E.  The CH442E routes the S3's one USB port to the\nUSB-C (device: the Mac app and flashing) or the USB-A (host: a USB keyboard).  See docs/wireless-128d.md."
+	(text "C128D WiFiKey: ESP32-S3, USB and power.  +5V_KB is the 128D's 5 V on DB25 pin 4; +5V_SYS is its OR with\nthe USB-C's VBUS; +3V3 feeds the ESP32 and the CH442E.  The CH442E routes the S3's one USB port to the\nUSB-C (device: the Mac app and flashing) or the USB-A (host: a USB keyboard).  See docs/design.md."
 		(exclude_from_sim no)
 		(at 15.24 15.24 0)
 		(effects
@@ -5441,7 +5441,7 @@
 			(uuid "6887fadd-b244-5962-a022-c63eae391ac0")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "U1")
 					(unit 1)
@@ -5532,7 +5532,7 @@
 			(uuid "5379e84c-fa51-5aaa-8928-aed887737bfc")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR001")
 					(unit 1)
@@ -5623,7 +5623,7 @@
 			(uuid "94615768-4a2f-500b-89b8-75bd7f137fc5")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR002")
 					(unit 1)
@@ -6369,7 +6369,7 @@
 			(uuid "89d34fb7-ab6d-5295-8b8f-1ccf39e8e9bf")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "C2")
 					(unit 1)
@@ -6460,7 +6460,7 @@
 			(uuid "64f208f7-e244-57f2-9c43-66551bd75b32")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR003")
 					(unit 1)
@@ -6551,7 +6551,7 @@
 			(uuid "6fa9d868-894d-593c-a775-46807198dbcf")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR004")
 					(unit 1)
@@ -6633,7 +6633,7 @@
 			(uuid "61372159-e557-5ecf-81af-fa0749a8d6fa")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "C3")
 					(unit 1)
@@ -6724,7 +6724,7 @@
 			(uuid "e93536c4-2bbe-56dd-9761-73f4a2ea53e3")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR005")
 					(unit 1)
@@ -6815,7 +6815,7 @@
 			(uuid "833803d5-98cc-5b57-8734-b1d6ba0cf00b")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR006")
 					(unit 1)
@@ -6897,7 +6897,7 @@
 			(uuid "13721472-6493-5a2e-baec-df36e87095bd")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "R1")
 					(unit 1)
@@ -6988,7 +6988,7 @@
 			(uuid "8a2547c8-c182-558f-9fab-e1bad8c31769")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR007")
 					(unit 1)
@@ -7102,7 +7102,7 @@
 			(uuid "5b6bf227-12f3-5ca5-ace3-702df3aec497")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "C1")
 					(unit 1)
@@ -7225,7 +7225,7 @@
 			(uuid "3c28f36c-32f1-5856-8ef7-222752fe7da2")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR008")
 					(unit 1)
@@ -7304,7 +7304,7 @@
 			(uuid "4e561e56-495b-5650-9cc5-8eeb4b296f0c")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "TP1")
 					(unit 1)
@@ -7415,7 +7415,7 @@
 			(uuid "e4ca4b4b-b8ac-5514-9ded-aab1f4e036e2")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "TP2")
 					(unit 1)
@@ -7526,7 +7526,7 @@
 			(uuid "35d30040-a18a-5a66-9d4e-320dd32a201e")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "TP3")
 					(unit 1)
@@ -7640,7 +7640,7 @@
 			(uuid "74fb7239-4f37-515e-b59c-5ca7d91841dc")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "R2")
 					(unit 1)
@@ -7731,7 +7731,7 @@
 			(uuid "f85b0559-faee-52c4-8df7-44d757952ace")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR009")
 					(unit 1)
@@ -7845,7 +7845,7 @@
 			(uuid "b7c4c3b6-fefb-57b0-bacf-bdf2920d7bde")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "SW1")
 					(unit 1)
@@ -7968,7 +7968,7 @@
 			(uuid "9b0fc6d4-eb99-5a89-88c8-ac566c3eaf20")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR010")
 					(unit 1)
@@ -8050,7 +8050,7 @@
 			(uuid "946768fc-5829-540b-a6c7-94a8a86941ae")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "R8")
 					(unit 1)
@@ -8141,7 +8141,7 @@
 			(uuid "a6e151f6-702f-555d-b827-caa41fa352e0")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR011")
 					(unit 1)
@@ -8255,7 +8255,7 @@
 			(uuid "90af75d3-efb8-5e2d-a9b7-7197649d66a2")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "SW2")
 					(unit 1)
@@ -8378,7 +8378,7 @@
 			(uuid "abce7da1-9015-5219-9f62-1ff8b40b5020")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR012")
 					(unit 1)
@@ -8466,7 +8466,7 @@
 			(uuid "ae3061a4-fc28-5cc5-890b-4b6df384e519")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "LED1")
 					(unit 1)
@@ -8593,7 +8593,7 @@
 			(uuid "fe19d040-d243-5306-93f7-81deda9983f7")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR013")
 					(unit 1)
@@ -8684,7 +8684,7 @@
 			(uuid "06c9c2d5-bc2d-5887-9e53-6fb460237057")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR014")
 					(unit 1)
@@ -8766,7 +8766,7 @@
 			(uuid "19087491-cf28-566d-979d-1dac6d7adf27")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "C10")
 					(unit 1)
@@ -8857,7 +8857,7 @@
 			(uuid "fb9c1a1e-9135-537a-bb4e-797d14b25f42")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR015")
 					(unit 1)
@@ -8948,7 +8948,7 @@
 			(uuid "2edcfe91-350e-53b9-8133-d6ecce147a5c")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR016")
 					(unit 1)
@@ -9086,7 +9086,7 @@
 			(uuid "bdd382cc-e15b-5d48-bdd5-66c5201e70a3")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "J1")
 					(unit 1)
@@ -9409,7 +9409,7 @@
 			(uuid "d466ffc5-cae0-5131-88ab-881a19c8fdd9")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR017")
 					(unit 1)
@@ -9523,7 +9523,7 @@
 			(uuid "1bed5719-82ef-57d5-8215-5aec39fc80b1")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "R3")
 					(unit 1)
@@ -9646,7 +9646,7 @@
 			(uuid "512540ef-ced4-55e2-b375-5ec561b57e5b")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR018")
 					(unit 1)
@@ -9728,7 +9728,7 @@
 			(uuid "8a3d7aa8-f47c-5c20-b056-bd3b90682083")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "R4")
 					(unit 1)
@@ -9851,7 +9851,7 @@
 			(uuid "2f28ee43-a9fc-5323-9096-4f386a13ae04")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR019")
 					(unit 1)
@@ -9945,7 +9945,7 @@
 			(uuid "247f1660-2472-5962-9c2f-2e1e13804061")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "U7")
 					(unit 1)
@@ -10196,7 +10196,7 @@
 			(uuid "535c2593-7d8d-51e7-94be-ac4b0e879fc8")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR020")
 					(unit 1)
@@ -10231,7 +10231,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "dongle:USB_A_Jing_904-131A2032S10100"
+		(property "Footprint" "wifikey:USB_A_Jing_904-131A2032S10100"
 			(at 175.26 165.1 0)
 			(effects
 				(font
@@ -10287,7 +10287,7 @@
 			(uuid "bb483634-fad9-5133-9bc8-d0e43d67ed3f")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "J4")
 					(unit 1)
@@ -10474,7 +10474,7 @@
 			(uuid "7a9134cb-b74a-5f70-8fd8-fcafe41cd08a")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR021")
 					(unit 1)
@@ -10600,7 +10600,7 @@
 			(uuid "3740e049-19f2-572c-a60d-764ce10b290c")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "U8")
 					(unit 1)
@@ -10851,7 +10851,7 @@
 			(uuid "1188668c-e46d-5073-a921-c25747dc59ec")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR022")
 					(unit 1)
@@ -10942,7 +10942,7 @@
 			(uuid "4e697658-0069-5d12-b2f8-f869d9c9ac34")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "U6")
 					(unit 1)
@@ -11161,7 +11161,7 @@
 			(uuid "3ec7e75c-75bc-555e-b9e6-b0bf91c141c2")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR023")
 					(unit 1)
@@ -11243,7 +11243,7 @@
 			(uuid "b2739737-3a28-5876-b05b-ace0810cedab")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "R9")
 					(unit 1)
@@ -11366,7 +11366,7 @@
 			(uuid "54785363-9aa6-53d4-a54d-662ddf76a846")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR024")
 					(unit 1)
@@ -11448,7 +11448,7 @@
 			(uuid "78658426-d513-5734-bb32-68b04eaf555b")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "R13")
 					(unit 1)
@@ -11571,7 +11571,7 @@
 			(uuid "8dffbc3c-5ee6-5026-8bc6-1880b92f205e")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR025")
 					(unit 1)
@@ -11653,7 +11653,7 @@
 			(uuid "a6e26d37-e55f-57c7-8e09-85e523656035")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "C11")
 					(unit 1)
@@ -11776,7 +11776,7 @@
 			(uuid "61b9ed4a-2611-579b-a276-1786dd64c312")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR026")
 					(unit 1)
@@ -11882,7 +11882,7 @@
 			(uuid "c4e25a39-5c35-5cbf-8fef-7b26cb42d12b")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "U5")
 					(unit 1)
@@ -12229,7 +12229,7 @@
 			(uuid "d2ac785b-ac89-57a4-993d-466444704cb4")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR027")
 					(unit 1)
@@ -12320,7 +12320,7 @@
 			(uuid "964a69a8-f2a6-5c8d-84bf-8efb3c5ed330")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR028")
 					(unit 1)
@@ -12402,7 +12402,7 @@
 			(uuid "b3ea5a0a-421d-5305-936c-8b8630af25fb")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "C4")
 					(unit 1)
@@ -12493,7 +12493,7 @@
 			(uuid "67e8062f-8202-55b0-82bf-1e8e8adce7a6")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR029")
 					(unit 1)
@@ -12584,7 +12584,7 @@
 			(uuid "cde5f6d1-3290-5d0c-a6da-91c7b45f3e26")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR030")
 					(unit 1)
@@ -12666,7 +12666,7 @@
 			(uuid "80e52e4c-5a7d-51c7-8228-ed86392a27bf")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "R14")
 					(unit 1)
@@ -12789,7 +12789,7 @@
 			(uuid "2443c20a-8ba9-5897-92ee-8d600de67a20")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR031")
 					(unit 1)
@@ -12882,7 +12882,7 @@
 			(uuid "7133afaf-63d1-511b-ba50-3e96cd366507")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "F1")
 					(unit 1)
@@ -12973,7 +12973,7 @@
 			(uuid "718f8554-dc23-51cc-a40e-b2d4da127337")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR032")
 					(unit 1)
@@ -13087,7 +13087,7 @@
 			(uuid "5a49e1f2-6301-5196-b38d-e2a0a3f7d7d2")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "D1")
 					(unit 1)
@@ -13233,7 +13233,7 @@
 			(uuid "be0d2651-c7cb-5b3b-9ae3-40aa02571a0d")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "D2")
 					(unit 1)
@@ -13379,7 +13379,7 @@
 			(uuid "f1c9a660-93dc-5129-9635-4ed5be48ee12")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "C5")
 					(unit 1)
@@ -13470,7 +13470,7 @@
 			(uuid "475f5579-8de3-508e-aaf0-d836a1296ccd")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR033")
 					(unit 1)
@@ -13561,7 +13561,7 @@
 			(uuid "939040e0-d720-51a0-917c-11dc7da74f64")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR034")
 					(unit 1)
@@ -13646,7 +13646,7 @@
 			(uuid "8f7c4f5f-1608-58d0-82d1-ac03b10d5b53")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "U2")
 					(unit 1)
@@ -13801,7 +13801,7 @@
 			(uuid "6d1077d1-cffa-5a28-b6d5-abcbf6c513b6")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR035")
 					(unit 1)
@@ -13883,7 +13883,7 @@
 			(uuid "63de8bb3-3785-596d-8467-0592d6426481")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "C6")
 					(unit 1)
@@ -13974,7 +13974,7 @@
 			(uuid "94bf0485-a9d7-5d62-9fac-1fb6ee23bbc8")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR036")
 					(unit 1)
@@ -14065,7 +14065,7 @@
 			(uuid "76935b86-cf44-56e7-b964-77c81381b4f3")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR037")
 					(unit 1)
@@ -14147,7 +14147,7 @@
 			(uuid "7435858d-1f86-52a4-8014-9218f8d7c816")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "C7")
 					(unit 1)
@@ -14238,7 +14238,7 @@
 			(uuid "c8ae1680-8d02-51d2-ac94-57e89af2a1ea")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR038")
 					(unit 1)
@@ -14329,7 +14329,7 @@
 			(uuid "942c8091-099c-5a72-8862-620fbf42a8f9")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#PWR039")
 					(unit 1)
@@ -14410,7 +14410,7 @@
 			(uuid "4158cfef-a6a9-50e5-8327-e485254a36a7")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#FLG001")
 					(unit 1)
@@ -14512,7 +14512,7 @@
 			(uuid "365cd5d6-8746-5eb6-b58c-02366982d1ff")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#FLG002")
 					(unit 1)
@@ -14614,7 +14614,7 @@
 			(uuid "3157a326-2f34-59eb-a5aa-864e1e23959d")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#FLG003")
 					(unit 1)
@@ -14716,7 +14716,7 @@
 			(uuid "9cb91647-07d1-58f3-93c6-99034e032fbb")
 		)
 		(instances
-			(project "c128-dongle"
+			(project "c128-wifikey"
 				(path None
 					(reference "#FLG004")
 					(unit 1)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Write the dongle's edge-straddle DB25 footprints into dongle/pcb/dongle.pretty/.
+"""Write the WiFiKey's edge-straddle DB25 footprints into pcb/wifikey.pretty/.
 
-    docker compose run --rm kicad python3 dongle/pcb/tools/gen_fp.py
+    docker compose run --rm kicad python3 pcb/tools/gen_fp.py
 
 A straight solder-cup DB25 slides over the board edge: its 13-cup row (pins 1-13) lies on one
 face of the 1.6 mm board and its 12-cup row (pins 14-25) on the other, and each cup is soldered
@@ -19,7 +19,7 @@ view: plug pin 1 at +x, socket pin 1 at -x.
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.normpath(os.path.join(HERE, "..", "dongle.pretty"))
+OUT = os.path.normpath(os.path.join(HERE, "..", "wifikey.pretty"))
 
 PITCH = 2.76
 PAD_W, PAD_L = 1.5, 4.5        # a cup is about 1.1 mm across; 1.26 mm between pads

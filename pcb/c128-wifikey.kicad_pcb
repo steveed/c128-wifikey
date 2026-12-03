@@ -89,7 +89,7 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "dongle:DB25_Socket_EdgeStraddle_1.6mm"
+	(footprint "wifikey:DB25_Socket_EdgeStraddle_1.6mm"
 		(locked yes)
 		(layer "F.Cu")
 		(uuid "17db288e-7df9-417a-bbbc-dbd8477827d5")
@@ -514,7 +514,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "dongle:DB25_Pins_EdgeStraddle_1.6mm"
+	(footprint "wifikey:DB25_Pins_EdgeStraddle_1.6mm"
 		(locked yes)
 		(layer "F.Cu")
 		(uuid "1c41be0f-9a25-425e-bfb1-a72a952c4aab")
@@ -2829,7 +2829,7 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../../build/3dmodels/ESP32-S3-MINI-1.STEP"
+		(model "${KIPRJMOD}/../build/3dmodels/ESP32-S3-MINI-1.STEP"
 			(offset
 				(xyz -7.7 -10.2 0)
 			)
@@ -4372,7 +4372,7 @@
 			)
 		)
 	)
-	(footprint "dongle:USB_A_Jing_904-131A2032S10100"
+	(footprint "wifikey:USB_A_Jing_904-131A2032S10100"
 		(locked yes)
 		(layer "F.Cu")
 		(uuid "9941b4fe-05b2-4139-ab14-c5420cb7a896")

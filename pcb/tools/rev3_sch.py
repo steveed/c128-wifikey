@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Generate the rev 3 KiCad schematic (root + four sheets) from a description in code.
+"""Generate the rev 3 KiCad schematic (root + four sheets) from a description in code.  Copied from the
+LED keyboard (c128-led-keyboard, pcb/tools/gen_sch.py): here pcb/tools/gen_sch.py only imports it,
+for its sheet builder and crosspoint_core().
 
 Run from anywhere:  python3 pcb/tools/gen_sch.py
 Writes pcb/C128-keyboard-rev3.kicad_sch and the sheet files next to it.
@@ -22,7 +24,8 @@ import uuid
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import kisym as K  # noqa: E402
-import layout  # noqa: E402
+# layout (the keyboard's switch positions) is imported only where the keyboard's own sheets need it:
+# the WiFiKey uses this file for its sheet builder and crosspoint_core(), and has no layout data
 
 OUT_DIR = os.path.normpath(os.path.join(HERE, ".."))
 PROJECT = "C128-keyboard-rev3"
@@ -706,6 +709,7 @@ def keyboard_connectors(sh):
 
 
 def build_matrix(sh, switches):
+    import layout
     sh.text("Physical matrix, scanned by the MCU at 3.3 V: 6 rows x 20 columns following the board (pcb/tools/layout.py\n"
             "physical_matrix), not the C128's assignment; the firmware maps each position to its host position.  One diode per\n"
             "key (row -> switch -> diode -> column) so any chord reads without ghosting: needed for USB keyboard mode.  RESTORE\n"
@@ -759,6 +763,7 @@ def build_matrix(sh, switches):
 
 def led_chain_order(switches):
     """Lock keys first, then a snake through the rows (layout.led_chain)."""
+    import layout
     order, _ = layout.led_chain(switches)
     by = {s["ref"]: s for s in switches}
     return [by[r] for r in order]
@@ -814,6 +819,7 @@ def build_root(root, sheets):
 
 
 def main():
+    import layout
     switches = layout.load_switches()
     assert len(switches) == 92, len(switches)
     root = Sheet(f"{PROJECT}.kicad_sch", "C128 keyboard rev 3", page=1)

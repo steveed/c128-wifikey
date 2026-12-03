@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Make the JLCPCB order files for the rev 3 board, or the board given: gerbers + drills
-(zipped), BOM and CPL.
+"""Make the JLCPCB order files for the WiFiKey's board, or the board given: gerbers + drills
+(zipped), BOM and CPL.  From the LED keyboard (c128-led-keyboard, pcb/tools/fab.py), which
+shares it; its rotation tables carry both boards' corrections.
 
     docker compose run --rm -e KICAD_CLI=kicad-cli kicad python3 pcb/tools/fab.py [BOARD]
 
-BOARD defaults to pcb/C128-keyboard-rev3.kicad_pcb; the dongle is
-dongle/pcb/c128-dongle.kicad_pcb.  Writes fab/ next to the board (not tracked), here pcb/fab/:
-  C128-keyboard-rev3-gerbers.zip   copper (4 layers), mask, paste, silk, outline, drills
-  C128-keyboard-rev3-bom.csv       Comment, Designator, Footprint, LCSC Part #
-  C128-keyboard-rev3-cpl.csv       Designator, Mid X, Mid Y, Layer, Rotation
+BOARD defaults to pcb/c128-wifikey.kicad_pcb.  Writes fab/ next to the board (not tracked),
+here pcb/fab/:
+  c128-wifikey-gerbers.zip   copper (4 layers), mask, paste, silk, outline, drills
+  c128-wifikey-bom.csv       Comment, Designator, Footprint, LCSC Part #
+  c128-wifikey-cpl.csv       Designator, Mid X, Mid Y, Layer, Rotation
 
 Settings follow JLCPCB's KiCad guide: Protel extensions, no X2 or netlist attributes, solder
 mask subtracted from silk, Excellon drills in mm with PTH and NPTH in separate files, absolute
@@ -25,8 +26,8 @@ side they don't follow the maker's package drawing consistently either, so the c
 are what the placement preview needed (first order, 2026-11-23).  ROT_ADD holds, per
 footprint, the degrees added to KiCad's rotation on the bottom side; all parts of one
 footprint there sit at the same KiCad rotation, so a correction found on one holds for the
-rest.  ROT_ADD_TOP holds the top side's, per LCSC part number, since on the dongle two parts
-on one footprint (U4 and U6, both SOT-23-5) needed different turns (the dongle's preview,
+rest.  ROT_ADD_TOP holds the top side's, per LCSC part number, since on the WiFiKey two parts
+on one footprint (U4 and U6, both SOT-23-5) needed different turns (the WiFiKey's preview,
 2026-11-27; its other top parts and its whole bottom side looked right).  A footprint not listed passes KiCad's rotation through: resistors, capacitors and
 the tact switches (all symmetric), the SOT-23s (Q1-Q3, U4), the keyboard's U2 and the LEDs looked right.
 A part turned or moved to the other side needs its correction checked again in the preview.
@@ -44,7 +45,7 @@ import zipfile
 import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BOARD = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), "C128-keyboard-rev3.kicad_pcb")
+BOARD = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), "c128-wifikey.kicad_pcb")
 PCB = os.path.dirname(BOARD)
 NAME = os.path.splitext(os.path.basename(BOARD))[0]
 SCH = os.path.join(PCB, NAME + ".kicad_sch")
@@ -52,7 +53,7 @@ OUT = os.path.join(PCB, "fab")
 # SMD footprints with no LCSC number on purpose: copper only, or soldered by the builder
 HAND = {
     "C128-keyboard-rev3": ("JP1",),
-    "c128-dongle": ("JP1", "J2", "J3"),       # the DB25s straddle the board edges
+    "c128-wifikey": ("JP1", "J2", "J3"),       # the DB25s straddle the board edges
 }.get(NAME, ())
 KC = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"

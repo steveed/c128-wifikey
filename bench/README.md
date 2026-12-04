@@ -143,8 +143,14 @@ The two GND rails are bridged at row 44, past Q3.
 
 The 128D's +5 V (socket pin 7) feeds the CH446Q only.  The devkit runs from the Mac through its
 **USB** port (not the UART port), which also carries the console.  Do **not** connect the
-devkit's 5V pin to the 128D's +5 V.  Plug the devkit in before turning the 128D on, so the
-CH446Q's RST is held by the pull-up (and then by the ESP32) while the 128D boots.
+devkit's 5V pin to the 128D's +5 V.
+
+The firmware lets go of the CH446Q's RST once it has started, so a 128D switched on after the
+devkit powers the chip up with random switches closed: a key repeating from power-on.  The
+firmware opens every switch about once a second while nothing should be closed (not while
+typing, holding keys, a USB key is down, or SHIFT LOCK is on), so a stray key stops within a
+second.  `release all` clears it at once.  The board doesn't have this: its ESP32 runs on the
+128D's +5 V too, and clears the chip as it starts.
 
 ## Firmware
 
@@ -349,7 +355,7 @@ SHIFT passed through, for games and C= graphics; the choice is saved.  The other
 | F11 | RUN/STOP + RESTORE | F12 | RESTORE |
 | Backspace, Delete | INST/DEL | Insert | SHIFT + INST/DEL |
 | Home | CLR/HOME | End | SHIFT + CLR/HOME |
-| Page Down | LINE FEED | arrows | the cursor keys |
+| Page Down | LINE FEED | arrows | the C64 cursor keys (SHIFT for up and left) |
 | Caps Lock | CAPS LOCK | Scroll Lock | NO SCROLL |
 | Print Screen | 40/80 (saved) | ` ~ | left arrow |
 | Ctrl | CTRL | Windows / Command | C= |
@@ -377,7 +383,8 @@ table at the end.
    to COL1 closed: meter socket pins 17 and 12, expect roughly 100 to 200 ohms (the datasheet
    gives 120 to 185 ohms at 5 V); `ctrl-] S` again, open.
 3. **First power-up on the 128D.**  Devkit on, then the 128D.  It should come up at READY with
-   no keys stuck; if it doesn't, power off and check that RST is pulled up.
+   no keys stuck for more than a second (see Power); if one stays, check that RST reaches the
+   chip.
 4. **Typing.**  Type `print "hello"` and Return: HELLO.  Then `ctrl-] T`, which types
    `?"abcdefghijklmnopqrstuvwxyz 0123456789 !#$%&'()*+,-./:;<=>?@[]^_\"` and Return.  The
    128D should print `ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 !#$%&'()*+,-./:;<=>?@[]↑←£`.

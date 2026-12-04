@@ -11,6 +11,7 @@ void usbkbd_start(void);          // host mode: installs the USB host stack; key
 hm_layout_t usbkbd_layout(void);
 void usbkbd_set_layout(hm_layout_t which);   // saved
 bool usbkbd_connected(void);
+bool usbkbd_holding(void);        // a key on it has a switch closed now
 // the map in use, or its built-in version
 const hm_map_t *usbkbd_map(bool builtin);
 // what the keyboard holds now, for the keymap page: its keys (usages), modifier byte, the

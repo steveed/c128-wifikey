@@ -23,7 +23,8 @@ static int failures;
 #define K_RETURN HOST(1, 0)
 #define K_RUNSTOP HOST(7, 7)
 #define K_F1     HOST(4, 0)
-#define K_UP     HOST(3, 10)
+#define K_VERT   HOST(7, 0)
+#define K_HORIZ  HOST(2, 0)
 #define K_HOME   HOST(3, 6)
 
 // HID usages
@@ -38,6 +39,9 @@ static int failures;
 #define U_F12 0x45
 #define U_CAPS 0x39
 #define U_PAUSE 0x48
+#define U_RIGHT 0x4F
+#define U_LEFT 0x50
+#define U_DOWN 0x51
 #define U_UP 0x52
 #define U_END 0x4D
 #define M_LSHIFT 0x02
@@ -129,8 +133,18 @@ static void test_typing(void)
     report(0, 0, 0);
 
     // the cursor keys and RETURN
+    // the arrows: the C64's cursor keys, SHIFT for up and left, whatever the PC's SHIFT
+    report(0, U_DOWN, 0);
+    CHECK(closed(K_VERT) && count() == 1, "down");
+    report(0, U_RIGHT, 0);
+    CHECK(closed(K_HORIZ) && count() == 1, "right");
+    report(0, U_LEFT, 0);
+    CHECK(closed(K_HORIZ) && closed(K_RSHIFT) && count() == 2, "left");
+    report(M_LSHIFT, U_DOWN, 0);
+    CHECK(closed(K_VERT) && !closed(K_RSHIFT) && count() == 1, "SHIFT+down is still down");
+    report(0, 0, 0);
     report(0, U_UP, 0);
-    CHECK(closed(K_UP) && count() == 1, "up");
+    CHECK(closed(K_VERT) && closed(K_RSHIFT) && count() == 2, "up");
     report(0, U_ENTER, 0);
     CHECK(closed(K_RETURN) && count() == 1, "up up, return down");
     report(0, 0, 0);

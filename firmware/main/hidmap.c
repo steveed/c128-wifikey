@@ -93,10 +93,13 @@ static void others(hm_map_t *m)
     pass(m, 0x4C, "Inst/Del");                      // Delete
     set(m, 0x4D, "Clr/Home", HM_SHIFT, HM_SHIFT);   // End: clear
     pass(m, 0x4E, "LineFeed");                      // Page Down
-    pass(m, 0x4F, "Crsr-Right");
-    pass(m, 0x50, "Crsr-Left");
-    pass(m, 0x51, "Crsr-Down");
-    pass(m, 0x52, "Crsr-Up");
+    // the arrows are the C64's two cursor keys, with SHIFT for up and left, as in typed text
+    // (main/typist.c): C64 mode and cartridge menus (the Ultimate's) never scan the C128's own
+    // four arrow keys on the K lines.  The PC's SHIFT doesn't turn them around.
+    set(m, 0x4F, "Crsr Horiz", HM_NOSHIFT, HM_NOSHIFT);
+    set(m, 0x50, "Crsr Horiz", HM_SHIFT, HM_SHIFT);
+    set(m, 0x51, "Crsr Vert", HM_NOSHIFT, HM_NOSHIFT);
+    set(m, 0x52, "Crsr Vert", HM_SHIFT, HM_SHIFT);
     // keypad: / and * are the main keys'; the rest the C128's keypad
     hm_entry_t e;
     if (typed('/', &e)) m->e[0x54][0] = m->e[0x54][1] = e;

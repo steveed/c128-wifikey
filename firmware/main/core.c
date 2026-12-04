@@ -174,6 +174,18 @@ void core_release_all(void)
     core_unlock();
 }
 
+// The CH446Q runs on the 128D's +5 V.  On the bench the devkit has its own supply and is up
+// first, so a 128D switched on later powers the chip up with random switches closed, which no
+// one asked for and nothing clears: a key repeating from power-on.  Pulsing RST whenever
+// nothing should be closed clears that (and any other stray switch), and is harmless otherwise.
+// SHIFT LOCK on skips it: the reset would let go of SHIFT for a moment.
+void core_tidy(void)
+{
+    if (xSemaphoreTakeRecursive(mutex, 0) != pdTRUE) return;    // something is typing: next time
+    if (held_n == 0 && !locks_get(LOCK_SHIFT) && !usbkbd_holding()) ch446q_reset();
+    xSemaphoreGiveRecursive(mutex);
+}
+
 bool core_swap_case(void) { return swap_case; }
 void core_set_swap_case(bool on) { swap_case = on; }
 

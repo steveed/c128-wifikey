@@ -31,6 +31,9 @@ void core_stroke(const ty_event_t *e, uint8_t extra_mods);
 void core_restore(void);              // RESTORE for 100 ms
 void core_runstop_restore(void);
 void core_release_all(void);          // every switch open, saved locks back on, nothing held
+// When nothing should be closed, open every switch in the CH446Q anyway: about once a second,
+// from its own task.  Skips while typing, holding, a USB key is down, or SHIFT LOCK is on.
+void core_tidy(void);
 
 // Stop what is typing now, from any task: it lets go of its key, drops the rest, and its
 // command answers "err cancelled".  Work queued elsewhere checks core_cancel_gen() against the

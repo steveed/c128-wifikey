@@ -249,6 +249,14 @@ static void console_task(void *arg)
     }
 }
 
+static void tidy_task(void *arg)
+{
+    for (;;) {
+        vTaskDelay(pdMS_TO_TICKS(1000));
+        core_tidy();
+    }
+}
+
 static void typer_task(void *arg)
 {
     ty_event_t ev[TY_MAX_EVENTS];
@@ -299,6 +307,7 @@ void app_main(void)
     typist_init(&typer);
     bytes = xQueueCreate(QUEUE_LEN, 1);
     xTaskCreate(typer_task, "typer", 6144, NULL, 10, NULL);
+    xTaskCreate(tidy_task, "tidy", 2048, NULL, 3, NULL);
     xTaskCreate(console_task, "console_uart", 4096, read_uart, 5, NULL);
     if (!usb_host) xTaskCreate(console_task, "console_usb", 4096, read_usb, 5, NULL);
 }

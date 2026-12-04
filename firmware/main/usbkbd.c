@@ -79,6 +79,13 @@ static void load_layout(void)
 
 // Close and open crosspoints to match: everything that opens first, so a key that needs SHIFT
 // off (the PC's shift-2, the C128's @) never meets the SHIFT it replaces in one scan.
+bool usbkbd_holding(void)
+{
+    for (int r = 0; r < 8; r++)
+        if (applied[r]) return true;
+    return false;
+}
+
 static void apply(const uint16_t want[8])
 {
     core_lock();

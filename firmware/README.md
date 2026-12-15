@@ -5,9 +5,15 @@ keyboard lines, from four ways in that share one core (`main/core.c`): the seria
 web page, MCP for AI clients, and a USB keyboard.  It joins Wi-Fi from a phone (setup mode),
 signs in with a password, and updates itself over Wi-Fi from this repo's releases.
 
-Today it runs on the devkit build (an ESP32-S3-DevKitC-1 and a CH446Q on a breadboard,
-[bench/README.md](../bench/README.md)).  The board's own pins, its USB switch and its MODE
-button come with the boards.
+It has two builds, which differ only in pins and the board's own parts (`main/pins.h`):
+
+- **The devkit build** (`make build`): an ESP32-S3-DevKitC-1 and a CH446Q on a breadboard
+  ([bench/README.md](../bench/README.md)).  App `c128-wifikey.bin`, in `build/`.
+- **The board build** (`make build BOARD=wifikey`, and `BOARD=wifikey` on `flash`, `ota`,
+  `menuconfig` and `clean` too): the WiFiKey board's pins and crosspoint order, its USB switch
+  (USB-C or USB-A), the USB-A's power, the MODE button and the status light (`main/board.h`).
+  App `c128-wifikey-board.bin`, in `build-wifikey/`.  Its own project name means an update
+  for one build is refused by the other.
 
 ## Building
 
@@ -18,7 +24,7 @@ Nothing installs on the host except Docker Desktop and, for flashing, a Python v
 2. From this directory: `make build`.  The first run pulls Espressif's `espressif/idf` image
    (about 2 GB); later builds take under a minute with the ccache volume.  It writes
    `build/c128-wifikey.bin`.
-3. Plug the devkit in by its **USB** port.  `make flash` writes the bootloader, the partition
+3. Plug the devkit in by its **USB** port (the board: its USB-C).  `make flash` writes the bootloader, the partition
    table, a blank `otadata` and the app (`build/flash_args`).  If it doesn't enter download mode
    by itself, hold BOOT, tap RESET, let go of BOOT, then flash.
 4. `make monitor` opens the console (screen, 115200; quit with ctrl-a then k).  `ctrl-] ?`
@@ -38,7 +44,8 @@ pass a USB device into a container, so flashing and the monitor run a host-side 
 Pushing a tag `v*` runs `.github/workflows/firmware-release.yml`: it builds in
 `espressif/idf:release-v5.4`, checks the build reports the tag as its version, and publishes
 `c128-wifikey.bin` (the app, which `update` fetches; the name must stay) and
-`c128-wifikey-full.bin` (the whole flash, for USB at 0x0).
+`c128-wifikey-full.bin` (the whole flash, for USB at 0x0), and the board build's
+`c128-wifikey-board.bin` and `c128-wifikey-board-full.bin`.
 
 ## Files
 
@@ -51,7 +58,8 @@ Pushing a tag `v*` runs `.github/workflows/firmware-release.yml`: it builds in
 | `main/keymap.h` | the C128's matrix in its own order: each key's legend and crosspoint |
 | `main/ch446q.c`, `main/crosspoint_map.h` | the CH446Q's serial-mode driver, and which of its pins carries each C128 row and column |
 | `main/locks.c` | SHIFT LOCK (the left-shift crosspoint held), CAPS LOCK and 40/80 (open-drain gates), saved in NVS; RESTORE sense and press |
-| `main/pins.h` | the devkit build's GPIO plan |
+| `main/pins.h` | the GPIO plans: the devkit build's and the board's |
+| `main/board.c` | the board build's own parts: the USB switch and the USB-A's power, the MODE button, and the status light (colours in `main/board.h`) |
 | `main/wifi.c` | Wi-Fi: joins the saved network as `c128-wifikey.local` (espressif/mdns), and setup mode's own network |
 | `main/setup.c`, `main/web/setup.html` | setup mode: an open network of its own and a captive page to join Wi-Fi and set the password from a phone (PAIR held 3 s, or no network saved) |
 | `main/web.c`, `main/web/index.html` | the web page and `POST /api/cmd` (protocol lines in, `ok`/`err` lines streamed back) |

@@ -6,6 +6,7 @@ name: Firmware release
 #
 #   c128-wifikey.bin        the app: for updates over Wi-Fi (update, make ota, the web page)
 #   c128-wifikey-full.bin   the whole flash (bootloader, partitions, app): over USB at 0x0
+#   c128-wifikey-board.bin, c128-wifikey-board-full.bin   the same for the board build
 on:
   push:
     tags: ['v*']
@@ -37,6 +38,9 @@ jobs:
           mkdir -p ../dist
           cp build/c128-wifikey.bin ../dist/
           (cd build && esptool.py --chip esp32s3 merge_bin -o ../../dist/c128-wifikey-full.bin @flash_args)
+          idf.py -B build-wifikey -DBOARD=wifikey build
+          cp build-wifikey/c128-wifikey-board.bin ../dist/
+          (cd build-wifikey && esptool.py --chip esp32s3 merge_bin -o ../../dist/c128-wifikey-board-full.bin @flash_args)
           ls -l ../dist
 
       - uses: actions/upload-artifact@v4
@@ -58,4 +62,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.bin --repo "$GITHUB_REPOSITORY" --title "Firmware $GITHUB_REF_NAME" \
-            --generate-notes --notes "\`c128-wifikey.bin\` updates over Wi-Fi (the web page's *Check for update*, or \`update\`); \`c128-wifikey-full.bin\` flashes a blank WiFiKey over USB at 0x0."
+            --generate-notes --notes "\`c128-wifikey.bin\` updates over Wi-Fi (the web page's *Check for update*, or \`update\`); \`c128-wifikey-full.bin\` flashes a blank devkit WiFiKey over USB at 0x0; the board's are \`c128-wifikey-board.bin\` and \`c128-wifikey-board-full.bin\`."

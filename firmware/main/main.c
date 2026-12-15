@@ -1,5 +1,6 @@
-// The WiFiKey's app (make build): today the devkit build, a devkit and a CH446Q on the 128D's
-// keyboard port (main/pins.h), and the 128D's own keyboard can stay plugged in alongside.
+// The WiFiKey's app.  make build: the devkit build, a devkit and a CH446Q on the 128D's keyboard
+// port; make build BOARD=wifikey: the board's (main/pins.h, main/board.h).  The 128D's own
+// keyboard can stay plugged in alongside either.
 // Wiring and tests: bench/README.md.  This file starts everything and is the serial console;
 // main/core.c does the typing, shared with the web page, MCP and the USB keyboard.
 //
@@ -11,12 +12,14 @@
 //   u  swap case (capitals type without SHIFT, for listings written in capitals)
 //   T  type the test line      + / -  slower / faster typing
 //   p  switch to the line protocol for programs (main/proto.h); its "raw" command comes back
-//   U  USB host mode on / off (saved; restarts): a USB keyboard types on the C128 (main/usbkbd.h)
+//   U  USB host mode on / off (saved; restarts): a USB keyboard types on the C128 (main/usbkbd.h);
+//      the board's MODE button does the same
 //   M  the USB keyboard's map: symbolic / positional (saved; Pause on the keyboard does it too)
 // ctrl-X (in either mode) stops whatever is typing and drops the input waiting behind it.
 //
 // The console is on UART0 (the devkit's UART port, 115200) always, and on the S3's own USB port
-// in device mode (the default).  In host mode that USB port belongs to the keyboard.
+// in device mode (the default).  In host mode that USB port belongs to the keyboard (on the
+// board, its USB-A).
 #include <stdio.h>
 #include <string.h>
 #include "freertos/FreeRTOS.h"
@@ -39,6 +42,12 @@
 #include "ota.h"
 #include "setup.h"
 #include "usbkbd.h"
+#ifdef BOARD_WIFIKEY
+#include "board.h"
+#define BUILD_NAME "WiFiKey board"
+#else
+#define BUILD_NAME "devkit WiFiKey"
+#endif
 
 static const char *TAG = "wifikey";
 // the NVS namespace of this file's settings (the USB mode): named before the WiFiKey was, and kept
@@ -111,6 +120,17 @@ static void proto_start(void)
     put_line(NULL, "ok proto 1");
 }
 
+// ctrl-] U and the board's MODE button: the other USB mode, saved, then a restart
+static void switch_usb_mode(void)
+{
+    save_usb_host(!usb_host);
+    printf("USB %s mode: restarting%s\n", usb_host ? "device" : "host",
+           usb_host ? "" : "; the console is on the UART port from now on (ctrl-] U there to undo)");
+    fflush(stdout);
+    vTaskDelay(pdMS_TO_TICKS(200));
+    esp_restart();
+}
+
 static void command(uint8_t c)
 {
     int h, g;
@@ -158,14 +178,7 @@ static void command(uint8_t c)
         printf("hold %d ms, gap %d ms\n", h, g);
         break;
     case 'p': proto_start(); break;
-    case 'U':
-        save_usb_host(!usb_host);
-        printf("USB %s mode: restarting%s\n", usb_host ? "device" : "host",
-               usb_host ? "" : "; the console is on the UART port from now on (ctrl-] U there to undo)");
-        fflush(stdout);
-        vTaskDelay(pdMS_TO_TICKS(200));
-        esp_restart();
-        break;
+    case 'U': switch_usb_mode(); break;
     case 'M':
         usbkbd_set_layout(usbkbd_layout() == HM_SYMBOLIC ? HM_POSITIONAL : HM_SYMBOLIC);
         printf("USB keyboard map: %s\n", hidmap_layout_name(usbkbd_layout()));
@@ -283,6 +296,13 @@ void app_main(void)
 {
     esp_err_t err = nvs_flash_init();          // locks_init() erases a full or old store
     usb_host = err == ESP_OK && load_usb_host();
+#ifdef BOARD_WIFIKEY
+    if (usb_host && board_mode_held()) {     // MODE held at power-up: USB-C mode, saved
+        usb_host = false;
+        save_usb_host(false);
+    }
+    board_usb(usb_host);    // the USB-C, or the USB-A powered for a keyboard
+#endif
     // output goes to both (UART0 the primary console, USB the secondary: sdkconfig.defaults)
     uart_driver_install(UART_NUM_0, RX_BUFFER, 0, 0, NULL, 0);
     uart_vfs_dev_use_driver(UART_NUM_0);
@@ -293,7 +313,7 @@ void app_main(void)
         usb_serial_jtag_vfs_use_driver();
     }
 
-    ESP_LOGI(TAG, "devkit WiFiKey: type here, ctrl-] ? for commands; USB %s mode", usb_host ? "host" : "device");
+    ESP_LOGI(TAG, BUILD_NAME ": type here, ctrl-] ? for commands; USB %s mode", usb_host ? "host" : "device");
     ch446q_init();          // everything open first
     locks_init();           // then the saved lock state
     auth_init();            // the web page's and MCP's token, made on first boot
@@ -303,6 +323,9 @@ void app_main(void)
     if (usb_host) usbkbd_start();
     ota_boot_check();       // a new app is kept once it is back on Wi-Fi
     setup_init();           // PAIR held 3 s, or no network saved: setup mode (main/setup.h)
+#ifdef BOARD_WIFIKEY
+    board_start(switch_usb_mode);   // the status light and MODE
+#endif
 
     typist_init(&typer);
     bytes = xQueueCreate(QUEUE_LEN, 1);

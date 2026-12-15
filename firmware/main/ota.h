@@ -6,15 +6,19 @@
 //
 // Two ways in:
 //   - POST /api/ota with a .bin (make ota, the web page's file picker): ota_write_begin/...
-//   - the protocol's "update" command: the latest GitHub release's c128-wifikey.bin, fetched by
-//     the WiFiKey itself over HTTPS
+//   - the protocol's "update" command: the latest GitHub release's c128-wifikey.bin (the board
+//     build's c128-wifikey-board.bin), fetched by the WiFiKey itself over HTTPS
 #pragma once
 #include <stdbool.h>
 #include <stddef.h>
 #include "core.h"
 
-#define OTA_RELEASE_URL "https://github.com/steveed/c128-wifikey/releases/latest/download/c128-wifikey.bin"
+#ifdef BOARD_WIFIKEY
+#define OTA_PROJECT "c128-wifikey-board"
+#else
 #define OTA_PROJECT "c128-wifikey"
+#endif
+#define OTA_RELEASE_URL "https://github.com/steveed/c128-wifikey/releases/latest/download/" OTA_PROJECT ".bin"
 
 const char *ota_version(void);        // the running app's: the git describe it was built from
 void ota_boot_check(void);            // after wifi_start: keep or roll back a new app

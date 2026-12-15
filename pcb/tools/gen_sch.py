@@ -151,8 +151,8 @@ GPIO = {
 # --- sheets ----------------------------------------------------------------------------
 
 def build_mcu(sh):
-    sh.text("C128D WiFiKey: ESP32-S3, USB and power.  +5V_KB is the 128D's 5 V on host pin 7 (D-sub 4); +5V_SYS is its OR with\n"
-            "the USB-C's VBUS; +3V3 feeds the ESP32 and the CH442E.  The CH442E routes the S3's one USB port to the\n"
+    sh.text("C128D WiFiKey: ESP32-S3, USB and power.  The 128D's keyboard port has no 5 V, so the USB-C powers it all:\n"
+            "+5V_SYS is its VBUS through D2 (the CH446Q, the LED, the USB-A); +3V3 feeds the ESP32 and the CH442E.  The CH442E routes the S3's one USB port to the\n"
             "USB-C (device: the Mac app and flashing) or the USB-A (host: a USB keyboard).  See docs/design.md.",
             (15, 15), 1.5)
 
@@ -254,12 +254,9 @@ def build_mcu(sh):
     r14 = sh.symbol("Device:R", "R14", "100k", (245, 152), footprint=R_FP)   # USB-C selected at reset
     sh.connect(r14, 1, "MCU_USB_SEL", stub=2.54); sh.connect(r14, 2, "GND")
 
-    # power path: +5V_KB -> F1 -> D1 -> +5V_SYS <- D2 <- VBUS ; LDO -> +3V3
-    sh.text("Power path", (250, 22), 1.5)
-    f1 = sh.symbol("Device:Polyfuse", "F1", "1.1A", (255, 40), footprint="Fuse:Fuse_1812_4532Metric")
-    sh.connect(f1, 1, "+5V_KB"); sh.connect(f1, 2, "+5V_KB_F", stub=2.54)
-    d1 = sh.symbol("Diode:SS34", "D1", "SS34", (280, 45), footprint="Diode_SMD:D_SMA")
-    sh.connect(d1, 2, "+5V_KB_F"); sh.connect(d1, 1, "+5V_SYS")
+    # power path: VBUS -> D2 -> +5V_SYS ; LDO -> +3V3.  The 128D's keyboard port carries no 5 V
+    # (D-sub 4 measured 0 V on a 128D, 2026-12-15), so the USB-C powers everything, the CH446Q too.
+    sh.text("Power path: USB-C only (the 128D's keyboard port has no 5 V)", (250, 22), 1.5)
     d2 = sh.symbol("Diode:SS34", "D2", "SS34", (280, 60), footprint="Diode_SMD:D_SMA")
     sh.connect(d2, 2, "VBUS"); sh.connect(d2, 1, "+5V_SYS")
     c5 = sh.symbol("Device:C", "C5", "10u", (305, 55), footprint=C_FP_1206, fields={"LCSC": G.C_10U_1206_LCSC})
@@ -272,7 +269,7 @@ def build_mcu(sh):
     sh.connect(c6, 1, "+5V_SYS"); sh.connect(c6, 2, "GND")
     c7 = sh.symbol("Device:C", "C7", "10u", (385, 60), footprint=C_FP_1206, fields={"LCSC": G.C_10U_1206_LCSC})
     sh.connect(c7, 1, "+3V3"); sh.connect(c7, 2, "GND")
-    for net, x in (("+5V_KB", 330), ("+5V_SYS", 345), ("GND", 360), ("VBUS", 375)):
+    for net, x in (("+5V_SYS", 345), ("GND", 360), ("VBUS", 375)):
         sh.power("PWR_FLAG", (x, 82))
         sh.glabel(net, (x, 82), "D")
     used = [f"{io} {net}" for io, net in GPIO.items() if net and io.startswith("IO")]
@@ -283,7 +280,12 @@ def build_mcu(sh):
 
 
 def build_host(sh):
+    # the keyboard's core puts the CH446Q (and C8) on +5V_KB, the host connector's 5 V; the 128D
+    # has none there, so here they run from +5V_SYS
+    connect = sh.connect
+    sh.connect = lambda sym, pin, net, **kw: connect(sym, pin, "+5V_SYS" if net == "+5V_KB" else net, **kw)
     G.crosspoint_core(sh)
+    sh.connect = connect
     sh.text("Host header: J2, a 2x13 right-angle box header, takes a socket crimped on one 26-way ribbon with a male DB25\n"
             "(the 128D's keyboard socket) and a female DB25 (the keyboard's plug).  The ribbon passes every line straight\n"
             "through, so a wired keyboard works as normal; the CH446Q and the FETs sit on the lines from this branch.\n"
@@ -291,6 +293,7 @@ def build_host(sh):
             (200, 160), 1.27)
     j = sh.symbol("Connector_Generic:Conn_02x13_Odd_Even", "J2", "C128 host (IDC-26)", (320, 205), footprint=HOST_HDR_FP)
     for pin, net in G.HOST_PINS.items():
+        net = None if net == "+5V_KB" else net      # pin 7 (D-sub 4): no 5 V on a 128D
         sh.connect(j, pin, net, stub=7.62, kind="label" if net else None)
 
 
@@ -307,7 +310,7 @@ def build_root(root, sheets):
               "  H_ROW0-7, H_COL0-10, H_RESTORE, H_4080, H_CAPLK   host (C128) lines, the host header\n"
               "  MCU_XP_DAT/CK/STB/RST, MCU_*_GATE, MCU_RESTORE_SENSE   crosspoint and FETs, as on the keyboard\n"
               "  MCU_LED_DATA -> LED_DATA_5V   status LED through U4\n"
-              "  +5V_KB (the 128D's 5 V), +5V_SYS (OR'd with USB-C VBUS), +3V3, GND", (20, 100), 1.27)
+              "  +5V_SYS (the USB-C's VBUS through D2), +3V3, GND", (20, 100), 1.27)
 
 
 def main():

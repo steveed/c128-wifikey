@@ -15,11 +15,12 @@ battery board that is part of the case.
 | Part | What it is | Power |
 |---|---|---|
 | Keyboard | the rev 3 board, unchanged; new firmware only | 5 V into its USB-C (J1) from the battery board |
-| WiFiKey | on a ribbon from a splitter in the 128D's DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | the computer's +5 V on the keyboard line |
+| WiFiKey | on a ribbon from a splitter in the 128D's DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | its USB-C: the 128D's keyboard port has no 5 V |
 | Battery board | in the keyboard's case: a LiPo, a power-path charger, a 5 V boost, two USB-C ports | its cell, or USB when plugged in |
 
 The WiFiKey and the battery board are separate boards that know nothing of each other.  The
-WiFiKey is powered by the 128D (or its own USB-C); the battery board only ever feeds the
+WiFiKey is powered by its own USB-C (the 128D's keyboard port carries no 5 V, measured
+2026-12-15); the battery board only ever feeds the
 keyboard.  The radio link between the keyboard and the WiFiKey is all they share, and either
 can be built without the other: a WiFiKey with a wired keyboard, or a battery keyboard with a
 WiFiKey on a second 128D.
@@ -225,7 +226,8 @@ south edge.
 - **Two USB ports on the east edge** (decided 2026-11-27, moved from north in revision 2): a
   USB-C for the Mac and for flashing, and a USB-A for a USB keyboard.  Both can stay plugged
   in; a mode button picks which one the S3 talks to (see *USB: two ports, one switch* below).
-  The USB-C's 5 V joins the keyboard line's +5 V through diodes, as the keyboard's D1 and D2 do.
+  The USB-C powers the whole board, the CH446Q too (D2 into +5V_SYS): the 128D's DB25 has no 5 V
+  on D-sub 4, unlike the flat C128's internal connector (pcb/README.md, *Power: USB-C only*).
 - **Status light on the south edge: one SK6812 MINI behind a light pipe** (the user's choice,
   2026-11-27: simplest to make and cheapest).  It is the keyboard's own LED (LCSC C2886570,
   already in the BOM and stocked by JLCPCB), placed by the fab like any other part, and its
@@ -327,8 +329,7 @@ can type on the computer: the keyboard over ESP-NOW, or an app on a Mac or PC.
 - **Character mapping:** PETSCII becomes matrix keys plus SHIFT or C= combinations, including
   the graphics characters.  The WiFiKey's key map (`firmware/main/keymap.h`, from the keyboard's
   `gen_keymap.py`) has the C128's matrix.
-- **Power:** a WiFiKey on USB and on the keyboard line at once joins the two 5 V supplies through
-  diodes, as the keyboard's D1 and D2 do.
+- **Power:** the WiFiKey runs from its USB-C alone; the 128D's keyboard port has no 5 V.
 
 ### With a real keyboard as well
 

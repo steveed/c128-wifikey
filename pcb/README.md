@@ -167,9 +167,22 @@ LCSC numbers are in the script; check each on lcsc.com before ordering.
 
 ## Still open
 
-- **Power:** the 128D's +5 V on the keyboard socket feeds the WiFiKey, with the ESP32's radio
-  peaks and a USB keyboard on top of the keyboard's own draw.  Measure what the 128D's
-  keyboard 5 V delivers before relying on it without the USB-C.
-- **Firmware:** runs on the breadboard today (`firmware/`).  Still to come for this board: its
-  own pins (`GPIO` in `tools/gen_sch.py`), the CH442E switch and USB-A power for host mode, the
-  MODE button, and the radio link from the keyboard.
+- **Firmware:** the board build (`make build BOARD=wifikey` in `firmware/`) has the board's pins,
+  the CH442E switch, USB-A power, the MODE button and the status light.  Still to come: the
+  radio link from the keyboard.
+
+## Power: USB-C only
+
+The 128D's keyboard port carries no 5 V.  Measured on a 128D (2026-12-15), with nothing plugged
+in: D-sub 1 and 2 at 0 V, D-sub 4 at 0 V, D-sub 20 (COL7, held low by the scan) at 0.02 V, D-sub
+21-23 (COL8-10) at 3.8 V and every other line at 5 V, each through the 128D's pull-ups.  The
+flat C128's internal keyboard connector has +5 V on pin 4; the 128D's DB25 doesn't.
+
+- **Revision 2:** the USB-C powers everything.  +5V_SYS is its VBUS through D2, and the CH446Q
+  (U3 pin 38) and C8 are on it; header pin 7 (D-sub 4) is not connected.  F1 and D1, the
+  keyboard line's fuse and diode, are gone.  Keep the USB-C plugged in whenever the WiFiKey is on
+  the 128D: unpowered, the CH446Q is fed through its input diodes from the 128D's pull-ups (the
+  lines sit near 1.7 V), which is no way to run it.
+- **Revision 1 boards** put the CH446Q on D-sub 4 only, behind F1 and D1, so it had no supply at
+  all.  The rework: unsolder J2's and J3's pin 4 cups from their pads (and tape the pads), then
+  take D1 off and bridge its pads with a wire.  The USB-C then feeds U3 back through F1.

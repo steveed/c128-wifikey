@@ -122,7 +122,7 @@ shifting.
 | 13 | 7 | ROW5 | 15 (Y5) | row 24 b |
 | 11 | 6 | ROW6 | 13 (Y6) | row 22 b |
 | 17 | 9 | ROW7 | 11 (Y7) | row 20 b |
-| 7 | 4 | +5 V | 38 (VDD) | row 16 i (above) |
+| 7 | 4 | none on a 128D (see Power) | 38 (VDD) | row 16 i (above) |
 | 1 | 1 | GND | | a-side minus |
 
 Socket pins 5 (RESTORE), 22 (40/80) and 24 (CAPS LOCK) go to the FETs below; 3 (D-sub 2, no
@@ -144,16 +144,18 @@ The two GND rails are bridged at row 44, past Q3.
 
 ## Power
 
-The 128D's +5 V (socket pin 7) feeds the CH446Q only.  The devkit runs from the Mac through its
-**USB** port (not the UART port), which also carries the console.  Do **not** connect the
-devkit's 5V pin to the 128D's +5 V.
+The 128D's keyboard port has no 5 V: socket pin 7 (D-sub 4) measures 0 V on a 128D
+(2026-12-15).  Wired as above, the CH446Q runs on what leaks into its VDD from the 128D's
+pull-ups through its input diodes, about 1 V, which works only by luck.  Feed its VDD (row 16 i)
+from the devkit's 5V pin instead, and leave socket pin 7 unconnected.  The devkit runs from the
+Mac through its **USB** port (not the UART port), which also carries the console.
 
 The firmware lets go of the CH446Q's RST once it has started, so a 128D switched on after the
 devkit powers the chip up with random switches closed: a key repeating from power-on.  The
 firmware opens every switch about once a second while nothing should be closed (not while
 typing, holding keys, a USB key is down, or SHIFT LOCK is on), so a stray key stops within a
-second.  `release all` clears it at once.  The board doesn't have this: its ESP32 runs on the
-128D's +5 V too, and clears the chip as it starts.
+second.  `release all` clears it at once.  The board doesn't have this: its CH446Q and ESP32
+run from the same USB-C, so the ESP32 clears the chip as it starts.
 
 ## Firmware
 

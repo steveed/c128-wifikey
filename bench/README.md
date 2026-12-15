@@ -35,6 +35,9 @@ other, both with the red stripe (conductor 1) at pin 1.
   `pcb/tools/rev3_sch.py`) and the table below.
 - **Meter it before it meets the 128D:** each DB25 pin to its socket pin from the table, then
   each pin to its neighbours for shorts.
+- Or skip the crimping: the splitter board (`pcb/splitter/`, in the 128D's socket, the keyboard
+  plugged into it) and a ready-made IDC-26 socket-to-socket ribbon give the same socket end,
+  with the keyboard already passed through (stage 2).
 - At the breadboard end, push male-to-male jumpers straight into the socket's holes.  (A box
   header in the breadboard would short: its two rows are 2.54 mm apart and would share strips.)
 

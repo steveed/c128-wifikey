@@ -15,7 +15,7 @@ battery board that is part of the case.
 | Part | What it is | Power |
 |---|---|---|
 | Keyboard | the rev 3 board, unchanged; new firmware only | 5 V into its USB-C (J1) from the battery board |
-| WiFiKey | plugs into the 128D's front DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | the computer's +5 V on the DB25 |
+| WiFiKey | on a ribbon from a splitter in the 128D's DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | the computer's +5 V on the keyboard line |
 | Battery board | in the keyboard's case: a LiPo, a power-path charger, a 5 V boost, two USB-C ports | its cell, or USB when plugged in |
 
 The WiFiKey and the battery board are separate boards that know nothing of each other.  The
@@ -151,81 +151,105 @@ auto-off to work around.
 
 ## WiFiKey hardware
 
-The user's direction (2026-11-27): a straight solder-cup DB25 straddles fingers on each end
-of the board, so the WiFiKey passes the keyboard through; USB-C on one side, status LEDs on the
-other, and a 3D-printed clamshell snapped over the whole board.
+Revision 2 (the user's direction, 2026-12-14): the WiFiKey is on a branch of the keyboard
+line, not inline.  A small passive **splitter** plugs into the 128D's keyboard socket and takes
+the keyboard; a standard 26-way IDC ribbon runs from its header to the WiFiKey's.  Every
+assembled part is on the WiFiKey's top side.
 
 ```
-            north: USB-C, USB-A
-        +-------------------+
- west   |                   |   east
- DB25 ==|  ESP32   CH446Q   |== DB25
- to the |                   |   for the
- 128D   |                   |   keyboard
-        +-------------------+
-            south: status light pipe, antenna corner
+  128D side             splitter                       keyboard cable
+  socket  <== DB25 male [ J1 ]
+                        [ J3 2x13 ] -- IDC-26 ribbon --> WiFiKey J2
+                        [ J2 ] DB25 female <== keyboard plug
 ```
+
+```
+              north: J2 host header (right-angle 2x13)
+        +---------------------------------------+
+        |  CH446Q        power                  |== USB-C
+ west   |                                       |   east
+        |  MODE  LED     ESP32-S3     BOOT/PAIR |== USB-A
+        +---------------------------------------+
+              south: antenna over the edge, light pipe, buttons
+```
+
+Revision 1 (2026-11-27, ordered 2026-12-01) had the pass-through on the WiFiKey itself: a
+solder-cup DB25 straddling each end of a 65 x 45 mm board, male to the computer and female for
+the keyboard, the discretes on the bottom side.  It worked, but the two D-subs set the board's
+length, the 25 through-lines between them made the routing the hardest part of the board,
+assembly on both sides cost more, and JLCPCB found vias in pads (U8's solder wicked into them).
+Routing it again with every part on top, the options compared were two right-angle headers
+(86 x 46 mm), two upright headers back to back (52 x 66 mm), and one header with the
+pass-through moved off the board (66 x 46 mm, the smallest and the easiest to route, then
+66 x 38 with the header's box hanging off the edge); see
+[pcb/README.md](../pcb/README.md).
+
+### The splitter
+
+- **J1: right-angle male DB25,** into the 128D's keyboard socket (female, on the computer's
+  right side about halfway back), its jackscrew holes free for screws into the socket's posts.
+- **J2: right-angle female DB25,** on the opposite edge, for the keyboard cable's male plug,
+  so the keyboard plugs into the splitter exactly as it would into the computer.
+- **J3: upright 2x13 box header** between them, for an IDC-26 ribbon to the WiFiKey.  Pin n is
+  ribbon conductor n; odd pins carry D-sub 1-13, even pins 14-25, pin 26 is open: the LED
+  keyboard's host-header order, so the same table (`HOST_PINS`) serves all three boards.
+- **Pass-through:** all 25 pins straight through J1 to J2, +5 V and GND included, so a wired
+  keyboard is powered as normal and works with the WiFiKey unplugged.  The CH446Q taps the
+  lines in parallel through the ribbon, the way the rev 3 board's crosspoint sits on the
+  host lines.
+- **Board:** 56 x 44 mm, 2 layers, no assembly.  With pin 1 of all three connectors on the
+  same side every line runs J1 to J3 to J2 in order, D-sub 1-13 on the top, 14-25 on the
+  bottom, no vias.  The D shells are tied to each other, not to GND.
+- **Instead of the splitter,** one 26-way ribbon with a male DB25, a 2x13 socket and a female
+  DB25 pressed on does the same (pcb/README.md, *Instead: one ribbon, three connectors*).
 
 ### How it sits on the 128D
 
-The 128D's keyboard socket is on the computer's right side, about halfway back (the user,
-2026-11-27).  The WiFiKey plugs in sideways, like an extension of the socket: the west DB25 in
-the computer's side, the east DB25 facing out to the right for the keyboard cable, and the
-north edge toward the computer's rear.  So the USB cables run straight back alongside the case,
-clear of everything, and the status light on the south edge faces the front, where it can be
-seen.
+The splitter sticks straight out of the computer's right side, its female DB25 facing out to
+the right for the keyboard cable.  The WiFiKey sits wherever its ribbon reaches, its header on
+the north edge toward the ribbon, its USB ports east, and its status light and buttons on the
+south edge.
 
-### The board
+### The WiFiKey board
 
-- **Size:** at least about 41 mm north to south, so each DB25 body fits along its edge (the
-  flanges, about 53 mm, overhang outside the board).  East to west is free; about 50-60 mm
-  leaves room for the ESP32, the CH446Q and the routing.
-- **Straddle mounts:** at each end the board's edge slides between the connector's two rows of
-  solder cups: 13 pads on one side (pins 1-13) and 12 on the other (pins 14-25), at the
-  DB25's 2.77 mm pitch, the rows offset by half a pitch, each cup soldered flat to its pad.
-- **Board thickness: 1.6 mm,** which fits between the cup rows (confirmed by the user,
-  2026-11-27).
-- **West DB25: male,** to the computer.  The 128D's keyboard socket is female.
-- **East DB25: female,** like the 128D's socket, for the keyboard cable's male plug, so a
-  keyboard plugs into the WiFiKey exactly as it would into the computer.
-- **Pass-through:** all 25 pins straight through between the two connectors, +5 V and GND
-  included, so a wired keyboard is powered as normal.  The CH446Q taps the same matrix lines
-  in parallel, the way the rev 3 board's crosspoint sits on the host lines.
-- **Pin numbering:** a plug and a socket number their pins as mirror images.  Work out which
-  side of the board carries each connector's 1-13 row before routing, so the 25 through-lines
-  need no via each.
+- **Size:** 66 x 38 mm, 4 layers: F.Cu signals and every part, In1 a solid GND plane, In2 a
+  solid +3V3 plane, B.Cu signals.
+- **Host header: J2, a right-angle 2x13 box header** on the north edge, only its pin rows
+  on the board and its box hanging off the edge, held by the case.  Keyed; through-hole,
+  soldered by the builder.
+- **No via in a pad:** a design rule keeps every via's hole off SMD pads (JLCPCB's standard
+  vias are open holes).
 
-### North and south
+### East and south
 
-- **Two USB ports on the north edge** (decided 2026-11-27): a USB-C for the Mac and for
-  flashing, and a USB-A for a USB keyboard.  Both can stay plugged in; a mode button picks
-  which one the S3 talks to (see *USB: two ports, one switch* below).  The USB-C's 5 V joins
-  the DB25's +5 V through diodes, as the keyboard's D1 and D2 do.
+- **Two USB ports on the east edge** (decided 2026-11-27, moved from north in revision 2): a
+  USB-C for the Mac and for flashing, and a USB-A for a USB keyboard.  Both can stay plugged
+  in; a mode button picks which one the S3 talks to (see *USB: two ports, one switch* below).
+  The USB-C's 5 V joins the keyboard line's +5 V through diodes, as the keyboard's D1 and D2 do.
 - **Status light on the south edge: one SK6812 MINI behind a light pipe** (the user's choice,
   2026-11-27: simplest to make and cheapest).  It is the keyboard's own LED (LCSC C2886570,
   already in the BOM and stocked by JLCPCB), placed by the fab like any other part, and its
-  colour shows power, link and key activity.  The light pipe is part of the clamshell: a short
+  colour shows power, link and key activity.  The light pipe is part of the case: a short
   clear-printed rod, or a standard press-fit pipe in a hole above the LED.
   - **Data level: a 74AHCT1G125 buffer** (decided 2026-11-27), as on the keyboard (U4 there,
     LCSC C7484).  At 5 V the SK6812 wants its data above about 3.5 V and the ESP32 drives
     3.3 V; the AHCT input reads 3.3 V as high and drives the LED at a full 5 V.
 - **Module: ESP32-S3-MINI-1** (decided 2026-11-27), the PCB-antenna version of the
   keyboard's S3-MINI-1U, chosen over a C3 because its USB can also host a USB keyboard.
-- **Antenna:** with metal D-sub shells at both ends and the USB-C north, the clearest spot is
-  the south edge: the module's antenna end at a south corner away from the status light,
-  copper kept clear under it.
-- **Pairing button:** reachable through the clamshell (a printed cap over a tact switch).  It
+- **Antenna:** over the south edge, away from the USB shells on the east and the header on
+  the north, copper kept clear under it.
+- **Pairing button:** reachable through the case (a printed cap over a tact switch).  It
   can be the S3's BOOT button on IO0: held at reset it enters download mode, pressed while
   running it starts pairing, so one switch does both.
 
-### Clamshell
+### Case
 
-- **Fit:** two printed halves snap together over the whole board, with slots that capture
-  the DB25 flanges, so the flanges take the plugging force, not the solder joints.
-- **Retention:** the flanges' 4-40 holes take jackscrews or hex standoffs, so the WiFiKey can
-  screw to the computer and the keyboard cable can screw to the WiFiKey.
-- **Openings:** a cut-out for the USB-C on the north side, and the light pipe over the status
-  LED on the south side.  Plastic is fine for the radio.
+- **WiFiKey:** a printed box round the board with openings for the header on the north
+  side, the USB-C and USB-A on the east, and the buttons and light pipe on the south.  Plastic
+  is fine for the radio.  The ribbon's socket takes the plugging force on the header, which is
+  through-hole.
+- **Splitter:** J1's flange screws to the 128D's socket; J2's takes the keyboard plug's
+  jackscrews.  A cover over the board is optional.
 
 ## USB: two ports, one switch
 
@@ -303,7 +327,7 @@ can type on the computer: the keyboard over ESP-NOW, or an app on a Mac or PC.
 - **Character mapping:** PETSCII becomes matrix keys plus SHIFT or C= combinations, including
   the graphics characters.  The WiFiKey's key map (`firmware/main/keymap.h`, from the keyboard's
   `gen_keymap.py`) has the C128's matrix.
-- **Power:** a WiFiKey on USB and on the DB25 at once joins the two 5 V supplies through
+- **Power:** a WiFiKey on USB and on the keyboard line at once joins the two 5 V supplies through
   diodes, as the keyboard's D1 and D2 do.
 
 ### With a real keyboard as well
@@ -311,8 +335,8 @@ can type on the computer: the keyboard over ESP-NOW, or an app on a Mac or PC.
 The C128's matrix is wired together, so the WiFiKey's switches and a real keyboard's switches
 can sit on the same lines at once.
 
-- **On a 128D:** the WiFiKey's east DB25 passes the keyboard through, so the normal keyboard
-  plugs in behind it.
+- **On a 128D:** the splitter passes the keyboard through, so the normal keyboard plugs into
+  its female DB25.
 - **On a flat C128:** the same circuit can sit on a small board at the internal keyboard
   header, alongside the stock keyboard.
 

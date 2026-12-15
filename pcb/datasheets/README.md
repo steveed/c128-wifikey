@@ -15,6 +15,6 @@ and `pcb/README.md` refer to.  `*.pdf` in this folder is ignored by git.
 | `C41417453.pdf` | SHOU HAN TYPE-C 16P 3MD 040, USB-C receptacle (J1) | the J1 footprint, its placement rotation | [LCSC C41417453](https://www.lcsc.com/product-detail/C41417453.html) |
 | `C7519.pdf` | ST USBLC6-2SC6, USB ESD protection (U7, U8) | package and marking drawings, placement rotation | [LCSC C7519](https://www.lcsc.com/product-detail/C7519.html) |
 | `C22790.pdf` | UNI-ROYAL 0603 resistors, 12 k (the SY6280's Rset) | series sheet | [LCSC C22790](https://www.lcsc.com/product-detail/C22790.html) |
-| `FCI-C-DSUB-0064.pdf` | FCI D-sub, solder cup, size 25 (J2, J3) | the edge-straddle DB25 footprints (`tools/gen_fp.py`) | FCI / Amphenol drawing C-DSUB-0064 |
+| `FCI-C-DSUB-0064.pdf` | FCI D-sub, solder cup, size 25 (revision 1's J2, J3) | revision 1's edge-straddle DB25 footprints (`tools/gen_fp.py`, removed in revision 2) | FCI / Amphenol drawing C-DSUB-0064 |
 
 Each LCSC page links the datasheet it stocks the part against.

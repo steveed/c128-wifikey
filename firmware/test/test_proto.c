@@ -58,6 +58,16 @@ static void test_keys(void)
     CHECK(p.cmd == P_PRESS && p.nkeys == 2 && key_at(1, 3, 6), "spaces around +, folded name");
     parse("hold c=+ctrl");
     CHECK(p.cmd == P_HOLD && p.nkeys == 2 && key_at(0, 5, 7) && key_at(1, 2, 7), "c= and ctrl");
+    parse("press num+");
+    CHECK(p.cmd == P_PRESS && p.nkeys == 1 && key_at(0, 1, 9), "num+ is keypad +, not a join");
+    parse("press Num-");
+    CHECK(p.cmd == P_PRESS && p.nkeys == 1 && key_at(0, 2, 9), "num- is keypad -");
+    parse("press ctrl+num+");
+    CHECK(p.cmd == P_PRESS && p.nkeys == 2 && key_at(0, 2, 7) && key_at(1, 1, 9), "ctrl+num+");
+    parse("press shift++");
+    CHECK(p.cmd == P_PRESS && p.nkeys == 2 && key_at(0, 4, 6) && key_at(1, 0, 5), "shift++: the + key");
+    parse("press num");
+    CHECK(p.cmd == P_ERR, "num alone is no key");
     parse("release lshift");
     CHECK(p.cmd == P_RELEASE && p.nkeys == 1 && key_at(0, 7, 1), "lshift");
     static const struct { const char *name; int row, col; } K[] = {

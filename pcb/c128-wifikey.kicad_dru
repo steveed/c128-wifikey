@@ -12,3 +12,10 @@
 (rule "U5 MSOP-10 pad to pad"
 	(constraint clearance (min 0.15mm))
 	(condition "A.memberOfFootprint('U5') && B.memberOfFootprint('U5')"))
+
+# No via in an SMD pad: JLCPCB's standard vias are open holes, and reflow solder wicks down
+# them and starves the joint (U8 on the first boards, 2026-12).  Keeps each via's hole off
+# every SMD pad, its own net's included.
+(rule "no via in an SMD pad"
+	(constraint physical_hole_clearance (min 0.15mm))
+	(condition "A.Type == 'Via' && B.Type == 'Pad' && B.Pad_Type == 'SMD'"))

@@ -8,6 +8,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "mdns.h"
+#include "nvs.h"
 #include "web.h"
 
 static const char *TAG = "wifi";
@@ -50,6 +51,37 @@ static void try_fail(const char *why)
     ESP_LOGW(TAG, "trial join failed: %s", why);
 }
 
+// The network is kept here too, in our own NVS namespace.  The driver's own store can't be relied
+// on: a trial join sets the network with RAM storage, and setting the same config again with
+// flash storage once it works writes nothing (the driver skips an unchanged config), so a network
+// joined from the setup page was gone after a restart.
+static void save_net(const wifi_config_t *cfg)
+{
+    nvs_handle_t h;
+    if (nvs_open("wifinet", NVS_READWRITE, &h) != ESP_OK) return;
+    if (cfg->sta.ssid[0]) {
+        nvs_set_str(h, "ssid", (const char *)cfg->sta.ssid);
+        nvs_set_str(h, "pass", (const char *)cfg->sta.password);
+    } else {
+        nvs_erase_all(h);
+    }
+    nvs_commit(h);
+    nvs_close(h);
+}
+
+static bool load_net(wifi_config_t *cfg)
+{
+    nvs_handle_t h;
+    if (nvs_open("wifinet", NVS_READONLY, &h) != ESP_OK) return false;
+    size_t n = sizeof cfg->sta.ssid;
+    bool ok = nvs_get_str(h, "ssid", (char *)cfg->sta.ssid, &n) == ESP_OK && cfg->sta.ssid[0];
+    n = sizeof cfg->sta.password;
+    if (ok && nvs_get_str(h, "pass", (char *)cfg->sta.password, &n) != ESP_OK) cfg->sta.password[0] = 0;
+    nvs_close(h);
+    if (ok) cfg->sta.threshold.authmode = cfg->sta.password[0] ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
+    return ok;
+}
+
 static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
@@ -73,6 +105,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
             esp_wifi_get_config(WIFI_IF_STA, &cfg);
             esp_wifi_set_storage(WIFI_STORAGE_FLASH);
             esp_wifi_set_config(WIFI_IF_STA, &cfg);
+            save_net(&cfg);
             try_state = WIFI_TRY_JOINED;
         }
         static bool started;
@@ -101,6 +134,8 @@ void wifi_start(void)
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     wifi_config_t cfg = {0};
     esp_wifi_get_config(WIFI_IF_STA, &cfg);   // the saved network, if any
+    if (load_net(&cfg)) esp_wifi_set_config(WIFI_IF_STA, &cfg);     // ours wins
+    else if (cfg.sta.ssid[0]) save_net(&cfg);                        // one only the driver had
     joined = cfg.sta.ssid[0] != 0;
     ESP_ERROR_CHECK(esp_wifi_start());
     // no modem sleep: with it, each packet waits for the next beacon (100-350 ms), which the
@@ -230,6 +265,7 @@ void wifi_join(const char *ssid, const char *pass)
     joined = false;
     esp_wifi_disconnect();
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &cfg));
+    save_net(&cfg);
     joined = true;
     ip[0] = 0;
     esp_wifi_connect();
@@ -242,6 +278,7 @@ void wifi_forget(void)
     esp_wifi_disconnect();
     wifi_config_t cfg = {0};
     esp_wifi_set_config(WIFI_IF_STA, &cfg);
+    save_net(&cfg);
 }
 
 void wifi_describe(char *buf, size_t n)

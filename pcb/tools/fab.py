@@ -29,7 +29,8 @@ footprint there sit at the same KiCad rotation, so a correction found on one hol
 rest.  ROT_ADD_TOP holds the top side's, per LCSC part number, since on the WiFiKey two parts
 on one footprint (U4 and U6, both SOT-23-5) needed different turns (the WiFiKey's preview,
 2026-11-27; its other top parts and its whole bottom side looked right).  A footprint not listed passes KiCad's rotation through: resistors, capacitors and
-the tact switches (all symmetric), the SOT-23s (Q1-Q3, U4), the keyboard's U2 and the LEDs looked right.
+the tact switches (all symmetric), the SOT-23s on the bottom (Q1-Q3, U4), the keyboard's U2 and the
+LEDs looked right.  On top, the WiFiKey's 2N7002s (Q1-Q3, rev 2's preview, 2026-12-14) needed 180.
 A part turned or moved to the other side needs its correction checked again in the preview.
 """
 import csv
@@ -53,7 +54,7 @@ OUT = os.path.join(PCB, "fab")
 # SMD footprints with no LCSC number on purpose: copper only, or soldered by the builder
 HAND = {
     "C128-keyboard-rev3": ("JP1",),
-    "c128-wifikey": ("JP1", "J2", "J3"),       # the DB25s straddle the board edges
+    "c128-wifikey": ("JP1",),
 }.get(NAME, ())
 KC = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
 LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
@@ -74,6 +75,7 @@ ROT_ADD_TOP = {                   # LCSC number -> degrees, for top-side parts; 
     "C150097": 270,               # U5 CH442E, MSOP-10
     "C55136": 270,                # U6 SY6280AAC, SOT-23-5
     "C7519": 270,                 # U7, U8 USBLC6-2SC6, SOT-23-6
+    "C8545": 180,                 # Q1-Q3 2N7002, SOT-23 (on top since the WiFiKey's rev 2, 2026-12-14)
 }
 
 

@@ -274,8 +274,8 @@ static void fold(const char *in, char *out, size_t n)
     if (in[0] && !in[1]) out[j++] = (char)lower((unsigned char)in[0]);
     else
         for (; *in && j < n - 1; in++)
-            if (!strchr(" -/_", *in)) out[j++] = (char)lower((unsigned char)*in);
-    out[j] = 0;
+            if (!strchr(" -/_", *in) || (*in == '-' && !in[1])) out[j++] = (char)lower((unsigned char)*in);
+    out[j] = 0;            // a last "-" stays, as in the protocol (main/proto.c): "Num-" isn't "num"
 }
 
 int hidmap_usage(const char *name)

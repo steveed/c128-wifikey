@@ -9,7 +9,7 @@ Run gen_sch.py first.  This writes:
   net classes, JLCPCB minimums, DRC severities), with this project's name, its sheets (read from
   the generated root sheet) and its power nets in the Power class;
 - c128-wifikey.kicad_dru: the keyboard's J1 rule (the same USB-C footprint, also J1 here), and
-  the WiFiKey's own: U5's MSOP-10 pad gap;
+  the WiFiKey's own: U5's MSOP-10 pad gap and no via in an SMD pad;
 - c128-wifikey.kicad_pcb: 4 copper layers and the board outline, nothing else.  Parts come in
   with Update PCB from Schematic (F8) and are placed by hand.
 
@@ -20,11 +20,12 @@ It was run when the board was started, in the LED keyboard's repository, and isn
 again.  It reads that keyboard's project and rules: C128_KEYBOARD names a checkout of
 c128-led-keyboard (default: beside this repository; in the container, mount it there).
 
-Outline: 65 x 45 mm, 1 mm corner radius (widened from 60 for the USB-C pair to U5).  The west and east edges carry the DB25s (J2 and J3
-straddle them, footprint origin on the edge, 45 mm leaving room for the 41 mm connector bodies;
-the 52.65 mm flanges overhang and are captured by the clamshell).  The north edge takes the
-USB-C and the USB-A side by side, the south edge the status light pipe, the buttons and the
-ESP32's antenna corner (docs/design.md).
+Outline: 66 x 38 mm, 1 mm corner radius, every assembled part on the top (2026-12: single-sided
+assembly; it was 65 x 45 with DB25s straddling the west and east edges and the discretes underneath).
+The north edge carries the host header (J2, a right-angle 2x13 box header, its box hanging off
+the edge), the east edge the USB-C
+and the USB-A, the south edge the ESP32's antenna, the buttons and the status light pipe
+(docs/design.md).  The board was re-placed and re-routed from the first one, not from this script.
 """
 import json
 import os
@@ -41,7 +42,7 @@ KB = os.environ.get("C128_KEYBOARD", os.path.join(REPO, "..", "c128-led-keyboard
 KB_PRO = os.path.join(KB, "pcb", "C128-keyboard-rev3.kicad_pro")
 KB_DRU = os.path.join(KB, "pcb", "C128-keyboard-rev3.kicad_dru")
 
-W, H, R = 65.0, 45.0, 1.0          # outline, mm (60 -> 65 on 2026-11-27: room for the USB-C pair)
+W, H, R = 66.0, 38.0, 1.0          # outline, mm (65 x 45 with the DB25s; 66 x 38 single-sided)
 X0, Y0 = 100.0, 80.0               # its top-left corner on the sheet
 # the WiFiKey's own rules, after the keyboard's
 OWN_RULES = """
@@ -50,6 +51,13 @@ OWN_RULES = """
 (rule "U5 MSOP-10 pad to pad"
 	(constraint clearance (min 0.15mm))
 	(condition "A.memberOfFootprint('U5') && B.memberOfFootprint('U5')"))
+
+# No via in an SMD pad: JLCPCB's standard vias are open holes, and reflow solder wicks down
+# them and starves the joint (U8 on the first boards, 2026-12).  Keeps each via's hole off
+# every SMD pad, its own net's included.
+(rule "no via in an SMD pad"
+	(constraint physical_hole_clearance (min 0.15mm))
+	(condition "A.Type == 'Via' && B.Type == 'Pad' && B.Pad_Type == 'SMD'"))
 """
 POWER_NETS = ["GND", "+5V_KB", "+5V_KB_F", "+5V_SYS", "+3V3", "VBUS", "USBA_VBUS"]
 
@@ -123,10 +131,9 @@ def main():
     board.SetCopperLayerCount(4)
     outline(board)
     cx, cy = X0 + W / 2, Y0 + H / 2
-    note(board, "north: USB-C, USB-A (toward the 128D's rear)", (cx, Y0 - 3))
-    note(board, "south: status light pipe, buttons, antenna corner", (cx, Y0 + H + 3))
-    note(board, "west: J2 DB25 male, to the 128D", (X0 - 12, cy))
-    note(board, "east: J3 DB25 female, for the keyboard", (X0 + W + 14, cy))
+    note(board, "north: J2 host header (IDC-26, right-angle)", (cx, Y0 - 3))
+    note(board, "south: status light pipe, buttons, antenna", (cx, Y0 + H + 3))
+    note(board, "east: USB-C, USB-A", (X0 + W + 10, cy))
     board.Save(path)
     print(f"gen_board: wrote {NAME}.kicad_pro, .kicad_dru and a {W:g} x {H:g} mm 4-layer board")
 

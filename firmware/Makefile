@@ -2,6 +2,7 @@
 # flashing and the monitor need the USB port and run a small host-side esptool.
 #
 #   make build        compile into build/ (first run pulls the ~2 GB image, a few minutes)
+#   BOARD=wifikey     with any target: the WiFiKey board's build, in build-wifikey/ (main/pins.h)
 #   make test         host tests: the typist, protocol, USB key map and MCP, with the container's gcc
 #   make menuconfig   ESP-IDF configuration UI
 #   make flash        write bootloader + partitions + blank otadata + app over USB
@@ -12,7 +13,18 @@
 #   make clean
 
 COMPOSE := docker compose -f ../docker-compose.yml
+BOARD   ?=
+ifeq ($(BOARD),)
 BUILD   ?= build
+APP     := c128-wifikey
+IDF     := idf.py
+else ifeq ($(BOARD),wifikey)
+BUILD   ?= build-wifikey
+APP     := c128-wifikey-board
+IDF     := idf.py -B $(BUILD) -DBOARD=$(BOARD)
+else
+$(error BOARD is empty (the devkit) or wifikey)
+endif
 # the devkit's USB port, else its UART port (the console in USB host mode)
 PORT    ?= $(firstword $(wildcard /dev/cu.usbmodem*) $(wildcard /dev/cu.usbserial* /dev/cu.wchusbserial*))
 VENV    := .venv
@@ -21,7 +33,7 @@ TOKEN   ?= $(C128_TOKEN)
 ESPTOOL := $(VENV)/bin/esptool
 
 build:
-	$(COMPOSE) run --rm idf idf.py build
+	$(COMPOSE) run --rm idf $(IDF) build
 
 TYPIST_CC := gcc -std=c11 -O1 -Wall -Wextra -Werror -Imain -o /tmp/typist_test test/test_typist.c main/typist.c
 CJSON := /opt/esp/idf/components/json/cJSON
@@ -36,10 +48,10 @@ test:
 		$(MCP_CC) && /tmp/mcp_test'
 
 menuconfig:
-	$(COMPOSE) run --rm idf idf.py menuconfig
+	$(COMPOSE) run --rm idf $(IDF) menuconfig
 
 clean:
-	$(COMPOSE) run --rm idf idf.py fullclean
+	$(COMPOSE) run --rm idf $(IDF) fullclean
 
 $(ESPTOOL):
 	python3 -m venv $(VENV)
@@ -55,7 +67,7 @@ flash: $(ESPTOOL)
 ota: build
 	@test -n "$(TOKEN)" || (echo "no key: TOKEN=<key> or C128_TOKEN (the web page's Access panel, or ctrl-] d on the console)" && exit 1)
 	@curl -sS --fail-with-body --max-time 180 -H "Authorization: Bearer $(TOKEN)" \
-	    -H "Content-Type: application/octet-stream" --data-binary @build/c128-wifikey.bin \
+	    -H "Content-Type: application/octet-stream" --data-binary @$(BUILD)/$(APP).bin \
 	    http://$(WIFIKEY)/api/ota
 
 monitor:

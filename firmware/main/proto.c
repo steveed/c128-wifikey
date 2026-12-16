@@ -7,7 +7,7 @@
 #include "typist.h"
 
 // a name folded for matching: lower case, without spaces and - / _ (a one-character name is
-// kept as it is, so "/" and "-" stay keys)
+// kept as it is, so "/" and "-" stay keys, and so is a last "-", so "Num-" isn't "num")
 static void fold(const char *in, char *out, size_t n)
 {
     size_t j = 0;
@@ -15,7 +15,7 @@ static void fold(const char *in, char *out, size_t n)
         out[j++] = (char)tolower((unsigned char)in[0]);
     } else {
         for (; *in && j < n - 1; in++)
-            if (!strchr(" -/_", *in)) out[j++] = (char)tolower((unsigned char)*in);
+            if (!strchr(" -/_", *in) || (*in == '-' && !in[1])) out[j++] = (char)tolower((unsigned char)*in);
     }
     out[j] = 0;
 }
@@ -105,11 +105,18 @@ static bool add_key(proto_t *p, const char *name)
 static bool keys(char *list, proto_t *p)
 {
     p->nkeys = 0;
-    char *save = NULL;
-    for (char *k = strtok_r(list, "+", &save); k; k = strtok_r(NULL, "+", &save)) {
+    // names joined with +; a + is a name's own when it ends "Num+" or is the key itself ("shift++")
+    for (char *k = list, *e, next; *k; k = e + 1) {
         while (*k == ' ') k++;
-        char *e = k + strlen(k);
-        while (e > k && e[-1] == ' ') *--e = 0;
+        e = k;
+        if (*e == '+') e++;
+        while (*e && *e != '+') e++;
+        if (*e == '+' && e - k >= 3 && strncasecmp(e - 3, "num", 3) == 0) e++;
+        next = *e;
+        *e = 0;
+        char *t = e;
+        while (t > k && t[-1] == ' ') *--t = 0;
+        if (!*k) { if (!next) break; continue; }
         char f[24];
         fold(k, f, sizeof f);
         const char *shifted = NULL;
@@ -120,6 +127,7 @@ static bool keys(char *list, proto_t *p)
         } else if (!add_key(p, k)) {
             return false;
         }
+        if (!next) break;
     }
     if (!p->nkeys) { p->err = "no key given"; return false; }
     return true;

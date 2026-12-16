@@ -117,7 +117,7 @@ bool ota_write(const void *data, size_t len, char *err, size_t n)
         len -= take;
         if (up_got < sizeof up_head) return true;
         const esp_image_header_t *h = (const esp_image_header_t *)up_head;
-        if (h->magic != ESP_IMAGE_HEADER_MAGIC) { snprintf(err, n, "not an app image (a full flash image? use c128-wifikey.bin)"); goto fail; }
+        if (h->magic != ESP_IMAGE_HEADER_MAGIC) { snprintf(err, n, "not an app image (a full flash image? use " OTA_PROJECT ".bin)"); goto fail; }
         if (h->chip_id != CONFIG_IDF_FIRMWARE_CHIP_ID) { snprintf(err, n, "built for another chip (id %d)", h->chip_id); goto fail; }
         if (!check_desc((const esp_app_desc_t *)(up_head + DESC_AT), err, n)) goto fail;
         esp_err_t e = esp_ota_begin(up_part, OTA_WITH_SEQUENTIAL_WRITES, &up_handle);

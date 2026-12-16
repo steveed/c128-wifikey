@@ -8,8 +8,8 @@ The plan is docs/design.md.  The host side is the keyboard's own circuit: this s
 imports the LED keyboard's generator (rev3_sch.py, from c128-led-keyboard's pcb/tools/gen_sch.py) and calls its crosspoint_core(), so the CH446Q, the lock-line and
 RESTORE FETs, the RESTORE sense diode and the LED data buffer are the same parts, values,
 references and nets on both boards, and the firmware drives them the same way.  What is the
-WiFiKey's own: the two DB25s (male to the 128D, female for the keyboard, every pin straight
-through), the ESP32-S3-MINI-1, the 5 V entry, the USB-C (device: the Mac and flashing) and USB-A
+WiFiKey's own: the host header (2x13 IDC, on a ribbon that also carries the 128D's and the
+keyboard's DB25s, so the cable passes the keyboard through), the ESP32-S3-MINI-1, the 5 V entry, the USB-C (device: the Mac and flashing) and USB-A
 (host: a USB keyboard) behind a CH442E switch, the status LED and the two buttons.
 
 Like the keyboard's generator it is deterministic (UUIDs keyed on sheet file and reference) and
@@ -34,14 +34,17 @@ G.OUT_DIR = OUT
 # the seed of every UUID: named before the WiFiKey was, and kept so the board stays linked to the sheets
 G.UUID_NS = uuid.uuid5(uuid.NAMESPACE_DNS, "dongle.the-c128-keyboard-project")
 
-R_FP, C_FP, C_FP_1206 = G.R_FP, G.C_FP, G.C_FP_1206
-DB25_PINS_FP = "wifikey:DB25_Pins_EdgeStraddle_1.6mm"      # male, to the 128D (gen_fp.py)
-DB25_SOCKET_FP = "wifikey:DB25_Socket_EdgeStraddle_1.6mm"  # female, for the keyboard cable
+# JLCPCB places every passive, so the standard pads, not the keyboard's hand-solder ones: smaller,
+# for a board with every assembled part on top.  Set on G too, for crosspoint_core()'s parts.
+G.R_FP = R_FP = "Resistor_SMD:R_0603_1608Metric"
+G.C_FP = C_FP = "Capacitor_SMD:C_0603_1608Metric"
+G.C_FP_1206 = C_FP_1206 = "Capacitor_SMD:C_1206_3216Metric"
+HOST_HDR_FP = "Connector_IDC:IDC-Header_2x13_P2.54mm_Horizontal"   # right-angle box header
 USB_A_FP = "wifikey:USB_A_Jing_904-131A2032S10100"         # right-angle, lies flat
 LED_FP = "LED_SMD:LED_SK6812MINI_PLCC4_3.5x3.5mm_P1.75mm"
 
 # LCSC numbers for the parts this board adds (the shared ones are in G.LCSC).  Verify each on
-# lcsc.com before ordering.  The two DB25s are solder-cup parts soldered by hand: no number.
+# lcsc.com before ordering.  The host header is through-hole, soldered by hand: no number.
 G.LCSC.update({
     ("RF_Module:ESP32-S3-MINI-1", None): "C2913206",       # ESP32-S3-MINI-1-N8, PCB antenna
     ("c128rev3:CH442E", None): "C150097",                  # WCH CH442E, USB 2.0 2:1 switch, MSOP-10
@@ -145,23 +148,11 @@ GPIO = {
 }
 
 
-def dsub_pins():
-    """D-sub pin -> net, from the keyboard's 2x13 header table: header pin n is ribbon conductor
-    n, and the IDC D-sub puts odd conductors on D-sub 1..13 and even ones on 14..25."""
-    out = {}
-    for hdr, net in G.HOST_PINS.items():
-        d = (hdr + 1) // 2 if hdr % 2 else 13 + hdr // 2
-        if d <= 25:
-            out[d] = net
-    assert sorted(out) == list(range(1, 26)), sorted(out)
-    return out
-
-
 # --- sheets ----------------------------------------------------------------------------
 
 def build_mcu(sh):
-    sh.text("C128D WiFiKey: ESP32-S3, USB and power.  +5V_KB is the 128D's 5 V on DB25 pin 4; +5V_SYS is its OR with\n"
-            "the USB-C's VBUS; +3V3 feeds the ESP32 and the CH442E.  The CH442E routes the S3's one USB port to the\n"
+    sh.text("C128D WiFiKey: ESP32-S3, USB and power.  The 128D's keyboard port has no 5 V, so the USB-C powers it all:\n"
+            "+5V_SYS is its VBUS through D2 (the CH446Q, the LED, the USB-A); +3V3 feeds the ESP32 and the CH442E.  The CH442E routes the S3's one USB port to the\n"
             "USB-C (device: the Mac app and flashing) or the USB-A (host: a USB keyboard).  See docs/design.md.",
             (15, 15), 1.5)
 
@@ -263,12 +254,9 @@ def build_mcu(sh):
     r14 = sh.symbol("Device:R", "R14", "100k", (245, 152), footprint=R_FP)   # USB-C selected at reset
     sh.connect(r14, 1, "MCU_USB_SEL", stub=2.54); sh.connect(r14, 2, "GND")
 
-    # power path: +5V_KB -> F1 -> D1 -> +5V_SYS <- D2 <- VBUS ; LDO -> +3V3
-    sh.text("Power path", (250, 22), 1.5)
-    f1 = sh.symbol("Device:Polyfuse", "F1", "1.1A", (255, 40), footprint="Fuse:Fuse_1812_4532Metric")
-    sh.connect(f1, 1, "+5V_KB"); sh.connect(f1, 2, "+5V_KB_F", stub=2.54)
-    d1 = sh.symbol("Diode:SS34", "D1", "SS34", (280, 45), footprint="Diode_SMD:D_SMA")
-    sh.connect(d1, 2, "+5V_KB_F"); sh.connect(d1, 1, "+5V_SYS")
+    # power path: VBUS -> D2 -> +5V_SYS ; LDO -> +3V3.  The 128D's keyboard port carries no 5 V
+    # (D-sub 4 measured 0 V on a 128D, 2026-12-15), so the USB-C powers everything, the CH446Q too.
+    sh.text("Power path: USB-C only (the 128D's keyboard port has no 5 V)", (250, 22), 1.5)
     d2 = sh.symbol("Diode:SS34", "D2", "SS34", (280, 60), footprint="Diode_SMD:D_SMA")
     sh.connect(d2, 2, "VBUS"); sh.connect(d2, 1, "+5V_SYS")
     c5 = sh.symbol("Device:C", "C5", "10u", (305, 55), footprint=C_FP_1206, fields={"LCSC": G.C_10U_1206_LCSC})
@@ -281,7 +269,7 @@ def build_mcu(sh):
     sh.connect(c6, 1, "+5V_SYS"); sh.connect(c6, 2, "GND")
     c7 = sh.symbol("Device:C", "C7", "10u", (385, 60), footprint=C_FP_1206, fields={"LCSC": G.C_10U_1206_LCSC})
     sh.connect(c7, 1, "+3V3"); sh.connect(c7, 2, "GND")
-    for net, x in (("+5V_KB", 330), ("+5V_SYS", 345), ("GND", 360), ("VBUS", 375)):
+    for net, x in (("+5V_SYS", 345), ("GND", 360), ("VBUS", 375)):
         sh.power("PWR_FLAG", (x, 82))
         sh.glabel(net, (x, 82), "D")
     used = [f"{io} {net}" for io, net in GPIO.items() if net and io.startswith("IO")]
@@ -292,17 +280,21 @@ def build_mcu(sh):
 
 
 def build_host(sh):
+    # the keyboard's core puts the CH446Q (and C8) on +5V_KB, the host connector's 5 V; the 128D
+    # has none there, so here they run from +5V_SYS
+    connect = sh.connect
+    sh.connect = lambda sym, pin, net, **kw: connect(sym, pin, "+5V_SYS" if net == "+5V_KB" else net, **kw)
     G.crosspoint_core(sh)
-    sh.text("Host connectors: J2 (male) plugs into the 128D's female keyboard socket, on its right side; J3 (female) takes\n"
-            "the keyboard's cable.  Every pin runs straight through, so a wired keyboard works as normal, and the\n"
-            "CH446Q and the FETs sit on the same lines in parallel.  Both are solder-cup DB25s straddling 1.6 mm board edges.",
+    sh.connect = connect
+    sh.text("Host header: J2, a 2x13 right-angle box header, takes a socket crimped on one 26-way ribbon with a male DB25\n"
+            "(the 128D's keyboard socket) and a female DB25 (the keyboard's plug).  The ribbon passes every line straight\n"
+            "through, so a wired keyboard works as normal; the CH446Q and the FETs sit on the lines from this branch.\n"
+            "The LED keyboard's order: pin n is ribbon conductor n, odd pins to D-sub 1..13, even pins to 14..25, pin 26 open.",
             (200, 160), 1.27)
-    pins = dsub_pins()
-    for ref, lib, value, fp, x in (("J2", "Connector:DB25_Pins", "DB25 male, to the 128D", DB25_PINS_FP, 320),
-                                   ("J3", "Connector:DB25_Socket", "DB25 female, for the keyboard", DB25_SOCKET_FP, 375)):
-        j = sh.symbol(lib, ref, value, (x, 205), footprint=fp)
-        for d, net in pins.items():
-            sh.connect(j, d, net, stub=7.62, kind="label" if net else None)
+    j = sh.symbol("Connector_Generic:Conn_02x13_Odd_Even", "J2", "C128 host (IDC-26)", (320, 205), footprint=HOST_HDR_FP)
+    for pin, net in G.HOST_PINS.items():
+        net = None if net == "+5V_KB" else net      # pin 7 (D-sub 4): no 5 V on a 128D
+        sh.connect(j, pin, net, stub=7.62, kind="label" if net else None)
 
 
 def build_root(root, sheets):
@@ -315,10 +307,10 @@ def build_root(root, sheets):
         root.sheet_ref(sub, (x, 50), (70, 30))
         x += 90
     root.text("Nets between sheets are global labels:\n"
-              "  H_ROW0-7, H_COL0-10, H_RESTORE, H_4080, H_CAPLK   host (C128) lines, both DB25s\n"
+              "  H_ROW0-7, H_COL0-10, H_RESTORE, H_4080, H_CAPLK   host (C128) lines, the host header\n"
               "  MCU_XP_DAT/CK/STB/RST, MCU_*_GATE, MCU_RESTORE_SENSE   crosspoint and FETs, as on the keyboard\n"
               "  MCU_LED_DATA -> LED_DATA_5V   status LED through U4\n"
-              "  +5V_KB (the 128D's 5 V), +5V_SYS (OR'd with USB-C VBUS), +3V3, GND", (20, 100), 1.27)
+              "  +5V_SYS (the USB-C's VBUS through D2), +3V3, GND", (20, 100), 1.27)
 
 
 def main():
@@ -346,7 +338,7 @@ def main():
     with open(os.path.join(OUT, "fp-lib-table"), "w", encoding="utf-8") as f:
         f.write('(fp_lib_table\n  (version 7)\n'
                 '  (lib (name "c128rev3")(type "KiCad")(uri "${KIPRJMOD}/c128rev3.pretty")(options "")(descr "the keyboard\'s footprints: USB-C"))\n'
-                '  (lib (name "wifikey")(type "KiCad")(uri "${KIPRJMOD}/wifikey.pretty")(options "")(descr "edge-straddle DB25s, USB-A"))\n)\n')
+                '  (lib (name "wifikey")(type "KiCad")(uri "${KIPRJMOD}/wifikey.pretty")(options "")(descr "the USB-A"))\n)\n')
     print("wrote", root.filename, "and 2 sheets in", OUT)
 
 

@@ -1,4 +1,5 @@
 build/
+build-wifikey/
 sdkconfig
 sdkconfig.old
 .venv/

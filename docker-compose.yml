@@ -4,6 +4,9 @@
 #             wraps it; see firmware/README.md.
 #   kicad     KiCad 10, for the board's generators, DRC and the fab files (pcb/README.md).
 #   openscad  OpenSCAD for the printed case (case/README.md).
+#   krt       KiCadRoutingTools' placer and router, pinned and built native (pcb/krt/Dockerfile),
+#             the same image as the LED keyboard's.  This repo is at /repo; working files go in
+#             build/ (not committed).
 #
 # Flashing and the serial monitor need the USB port, which Docker Desktop on macOS cannot pass
 # through, so those two steps run a small host-side esptool (firmware/Makefile `flash` /
@@ -38,6 +41,18 @@ services:
     environment:
       HOME: /tmp
     working_dir: /repo
+    volumes:
+      - .:/repo
+
+  krt:
+    build:
+      context: pcb/krt
+      args:
+        KRT_COMMIT: be713c55eb8698bf056c9b64a0827528268bca5f
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp
+    working_dir: /krt
     volumes:
       - .:/repo
 

@@ -106,7 +106,7 @@ but takes only 25: cut conductor 26 back from under each DB25 before pressing it
 - **Stackup:** the standard four: F.Cu signals and the parts; In1.Cu a solid GND plane; In2.Cu
   a solid +3V3 plane; B.Cu signals.  The +5 V rails run as 0.5 mm tracks.  (Revision 1 had to
   give In2 to signals: with the 25 DB25 through-lines on the board, 21-28 nets would not route
-  on two signal layers.  Without them, two are enough.)  165 vias, 0.6/0.3 mm but for one 0.8/0.4; tracks
+  on two signal layers.  Without them, two are enough.)  167 vias, 0.6/0.3 mm but for one 0.8/0.4; tracks
   0.15 mm and up: JLCPCB's standard tier.
 - **Plane taps:** every SMD pad on GND or +3V3 drops to its plane through its own short stub
   and via (the longest 5.6 mm, the ESP32's GND pads sharing a via three or four at a time),
@@ -153,7 +153,8 @@ assembly on the top side only, standard vias (no via-in-pad option needed).  For
 rotations were checked in JLCPCB's placement preview on 2026-11-27, the top with the corrections
 in `fab.py`'s `ROT_ADD_TOP` (U2-U8); the passives that were underneath are on top now, so check
 them all in the preview.  In revision 2's preview (2026-12-14) Q1-Q3, the 2N7002s, needed 180
-degrees on top (`ROT_ADD_TOP`); the diodes' cathodes looked right.
+degrees on top (`ROT_ADD_TOP`); the diodes' cathodes looked right.  F1 (the 1812 polyfuse,
+C142746) and D1 came after that preview: check them in the next one.
 
 Quoted on 2026-12-14 for five WiFiKeys assembled on the top side and five splitter boards:
 151 USD for the boards and assembly, about 98 USD shipping and tariffs, about 249 USD in all.
@@ -178,23 +179,31 @@ The board build (`make build BOARD=wifikey` in `firmware/`) has the board's pins
 switch, USB-A power, the MODE button and the status light.  The radio link from the keyboard
 is set aside with the battery board (docs/design.md, *Set aside: a wireless keyboard*).
 
-## Power: USB-C only
+## Power: USB-C, or pin 4 where it has 5 V
 
 The 128DCR's keyboard port carries no 5 V.  Measured on a 128DCR (2026-12-15), with nothing
 plugged in: D-sub 1 and 2 at 0 V, D-sub 4 at 0 V, D-sub 20 (COL7, held low by the scan) at
 0.02 V, D-sub 21-23 (COL8-10) at 3.8 V and every other line at 5 V, each through the DCR's
 pull-ups.  With the DCR off, D-sub 1 to 4 measures open: pin 4 isn't connected inside.  The
 flat C128's internal keyboard connector has +5 V on pin 4, and the plastic 128D has the flat
-C128's mainboard, but whether its DB25 carries that 5 V hasn't been checked.  The WiFiKey
-doesn't depend on it either way (the LED keyboard's
-[PR #35](https://github.com/steveed/c128-led-keyboard/pull/35) adds a DCR mod that puts 5 V on
-pin 4).
+C128's mainboard, but whether its DB25 carries that 5 V hasn't been checked.  The LED
+keyboard's [PR #35](https://github.com/steveed/c128-led-keyboard/pull/35) adds a DCR mod that
+puts 5 V on pin 4.
 
-- **Revision 2:** the USB-C powers everything.  +5V_SYS is its VBUS through D2, and the CH446Q
-  (U3 pin 38) and C8 are on it; header pin 7 (D-sub 4) is not connected.  F1 and D1, the
-  keyboard line's fuse and diode, are gone.  Keep the USB-C plugged in whenever the WiFiKey is on
-  the computer: unpowered, the CH446Q is fed through its input diodes from the computer's pull-ups (the
-  lines sit near 1.7 V), which is no way to run it.
+- **Revision 2:** everything runs from +5V_SYS, the CH446Q (U3 pin 38) and C8 included.  Two
+  sources feed it, each through its own Schottky: the USB-C's VBUS through D2, and header pin 7
+  (D-sub 4, `+5V_KB`) through F1, a 1.1 A polyfuse, and D1 (both SS34s, so about 0.4 V down from
+  either).  The diodes keep the USB's 5 V out of the computer and the computer's out of the Mac.
+  - **On a 128DCR** pin 4 is open, so D1 never conducts and the USB-C powers it all.  Keep the
+    USB-C plugged in whenever the WiFiKey is on the DCR: unpowered, the CH446Q is fed through its
+    input diodes from the DCR's pull-ups (the lines sit near 1.7 V), which is no way to run it.
+  - **Where pin 4 has 5 V** (a DCR with the mod above, or a 128D if it turns out to carry it)
+    the ribbon alone powers the WiFiKey, and it comes up and goes down with the computer.  F1 is
+    the keyboard's own fuse size: the WiFiKey shares pin 4 with the keyboard, so an LED keyboard
+    at full brightness plus a USB keyboard on J4 can add up past it.  The USB-C can stay plugged
+    in as well.
+  - Revision 2 first left pin 7 unconnected, with F1 and D1 taken out; they came back
+    (2026-12-16) on the shared rail, in the north-west corner beside the header.
 - **Revision 1 boards** put the CH446Q on D-sub 4 only, behind F1 and D1, so it had no supply at
   all.  The rework: unsolder J2's and J3's pin 4 cups from their pads (and tape the pads), then
   take D1 off and bridge its pads with a wire.  The USB-C then feeds U3 back through F1.

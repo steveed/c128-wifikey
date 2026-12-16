@@ -4,7 +4,7 @@ A small board for the Commodore 128D's keyboard socket that types on the C128 fr
 a web page, an AI over MCP, a program on a Mac, or a USB keyboard.  The 128D's own keyboard
 plugs into it and passes straight through, so nothing changes until something types.
 
-![The WiFiKey's case](case/preview.png)
+![The WiFiKey board, revision 2](pcb/wifikey.png)
 
 An ESP32-S3 drives a CH446Q analog crosspoint across the keyboard lines, so a key it closes is
 the same to the C128 as a key pressed by hand: every key, SHIFT, CTRL and C= chords, RUN/STOP +
@@ -50,7 +50,7 @@ own pins and its USB switch come when it arrives.
 | [firmware/](firmware/) | the ESP-IDF firmware: the core, web page, MCP, setup, USB keyboard and updates |
 | [bench/](bench/) | the breadboard build: wiring, the console, the line protocol, the web page, MCP, the USB keyboard, tests |
 | [pcb/](pcb/) | the board: generated schematic, layout, footprints and the JLCPCB order files |
-| [case/](case/) | the printed two-piece case (OpenSCAD, STLs committed) |
+| [case/](case/) | the printed two-piece case (OpenSCAD, STLs committed); still revision 1's, a case for revision 2 is to be done |
 | [docs/](docs/) | the design and its decisions (`design.md`), and updates over Wi-Fi (`ota.md`) |
 
 Everything builds in containers (`docker-compose.yml`): ESP-IDF for the firmware, KiCad for the

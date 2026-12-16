@@ -15,11 +15,12 @@ $(BUILD)/3dmodels/%.STEP:
 	mkdir -p $(dir $@)
 	curl -fsSL -o $@ $(ESPRESSIF_LIB)/3dmodels/espressif.3dshapes/$*.STEP
 
-# the board at an angle, into build/render/
+# the board at an angle, into build/render/ and pcb/wifikey.png (committed, shown in the READMEs)
 render: models
 	mkdir -p $(BUILD)/render
 	$(KICAD) pcb render --quality high --background transparent --width 1600 --height 1100 --perspective \
 		--rotate "-45,0,-20" --zoom 0.9 -o $(BUILD)/render/wifikey-iso.png $(BOARD)
+	cp $(BUILD)/render/wifikey-iso.png pcb/wifikey.png
 
 case:
 	$(MAKE) -C case

@@ -21,6 +21,11 @@ The breadboard version from the bench parts (a devkit and a CH446Q on its adapte
 to the 128D's DB25) runs the firmware today; wiring and tests are in
 [bench/README.md](../bench/README.md).
 
+![Revision 2, rendered by `make render`](wifikey.png)
+
+The case for revision 2 is still to be done: `case/` holds revision 1's, built round the two
+DB25s.
+
 ## Files
 
 | File | What |

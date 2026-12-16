@@ -165,11 +165,11 @@ LCSC numbers are in the script; check each on lcsc.com before ordering.
 | UNI-ROYAL 12 k, 0603, 1 % (the SY6280's Rset, about 0.57 A) | C22790 | `pcb/datasheets/C22790.pdf` (series sheet); value from the LCSC page |
 | 2x13 right-angle box header, 2.54 mm | none | hand-soldered; KiCad's `IDC-Header_2x13_P2.54mm_Horizontal` |
 
-## Still open
+## Firmware
 
-- **Firmware:** the board build (`make build BOARD=wifikey` in `firmware/`) has the board's pins,
-  the CH442E switch, USB-A power, the MODE button and the status light.  Still to come: the
-  radio link from the keyboard.
+The board build (`make build BOARD=wifikey` in `firmware/`) has the board's pins, the CH442E
+switch, USB-A power, the MODE button and the status light.  The radio link from the keyboard
+is set aside with the battery board (docs/design.md, *Set aside: a wireless keyboard*).
 
 ## Power: USB-C only
 

@@ -1,154 +1,25 @@
-# Wireless 128D / DCR: WiFiKey and battery board
+# The WiFiKey: design
 
-The plan the WiFiKey came from, written in the [C128 LED keyboard](https://github.com/steveed/c128-led-keyboard)'s
-repository, kept here with its history.  The WiFiKey has since been designed, built on a breadboard
-and ordered (pcb/README.md); the keyboard's side, its radio link and the battery board are
-still ideas.
+The plan the WiFiKey came from, first written in the [C128 LED keyboard](https://github.com/steveed/c128-led-keyboard)'s
+repository and kept here with its history.  The WiFiKey has since been designed, built on a
+breadboard and ordered (pcb/README.md).
 
-A way to use the rev 3 keyboard with a 128D or 128DCR without the cable.  Nothing here is
-drawn yet.  The rule that shapes it: **the keyboard board stays the same**.  Every build, flat
-or 128D, wired or wireless, uses the one PCB; the wireless parts live in a WiFiKey and in a
-battery board that is part of the case.
-
-## The three parts
+The WiFiKey sits on the 128D's or 128DCR's keyboard line and types on the computer: from Wi-Fi
+(its web page, MCP), from a Mac over USB-C, or from a USB keyboard on its USB-A.  The real
+keyboard stays plugged in through the splitter and works as it always has.
 
 | Part | What it is | Power |
 |---|---|---|
-| Keyboard | the rev 3 board, unchanged; new firmware only | 5 V into its USB-C (J1) from the battery board |
-| WiFiKey | on a ribbon from a splitter in the 128D's DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | its USB-C: the 128D's keyboard port has no 5 V |
-| Battery board | in the keyboard's case: a LiPo, a power-path charger, a 5 V boost, two USB-C ports | its cell, or USB when plugged in |
-
-The WiFiKey and the battery board are separate boards that know nothing of each other.  The
-WiFiKey is powered by its own USB-C (the 128D's keyboard port carries no 5 V, measured
-2026-12-15); the battery board only ever feeds the
-keyboard.  The radio link between the keyboard and the WiFiKey is all they share, and either
-can be built without the other: a WiFiKey with a wired keyboard, or a battery keyboard with a
-WiFiKey on a second 128D.
+| WiFiKey | on a ribbon from a splitter in the 128D's DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 keyboard's crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | its USB-C: the 128D's keyboard port has no 5 V (measured 2026-12-15) |
+| Splitter | a passive board: male DB25 into the 128D, female DB25 for the keyboard, a 2x13 header for the WiFiKey's ribbon | none |
 
 ## Why a WiFiKey works
 
 The 128D scans its keyboard by driving the matrix lines and reading them back.  The CH446Q
 answers that scan by closing analog switches between lines, and holds that state on its own,
-so the keyboard only has to send "these keys are down" when something changes.  The WiFiKey
-copies that into its own CH446Q.  A few milliseconds of radio delay is far shorter than the
-time between the computer's scans.
-
-**Link: ESP-NOW,** not Bluetooth.  No pairing stack, about 1-2 ms delivery, simple retries.
-
-- Each change of key state carries a sequence number.
-- A full-state resend goes out every few hundred milliseconds, so a lost packet cannot leave a
-  key stuck down.
-- If the link goes quiet, the WiFiKey releases every key.
-- RESTORE, CAPS LOCK and 40/80 are sent as state like any other key; the WiFiKey drives those
-  lines with its FETs, as the keyboard does today.
-
-What a wireless build gives up: the WiFiKey powers up on its own, after the computer, and
-there is no hard guarantee of zero latency.  Typing will not notice; joystick-style games on
-the keyboard are worth a test.
-
-## Battery board
-
-Feeding the keyboard through its own USB-C keeps the keyboard unchanged and keeps USB data
-for flashing.  The board has two USB-C ports.
-
-### Basics: one cell and a boost
-
-- **Boost, not buck.**  One lithium cell (a LiPo pouch or an 18650) sits between 4.2 V full and
-  about 3.0 V empty, always below the keyboard's 5 V, so the board needs a boost converter
-  (steps up), not a buck (steps down).  Two cells in series (7.4 V) would take a buck, but
-  charging them from USB needs a balancing charger and a boost of its own.  One cell and a
-  boost is the standard way.
-- **Rough currents:** a boost is about 90 % efficient, so 1 A out at 5 V draws about 1.5 A from
-  a 3.7 V cell.
-
-### Safety rules for one lithium cell
-
-- **Charge with a proper charger chip:** constant current, then constant voltage, stopping at
-  exactly 4.2 V.  Never connect 5 V straight to a cell.
-- **Charge current at or below the cell's rating,** usually 0.5-1 times its capacity (0.5-1 C):
-  1 A is gentle for a 5000 mAh pack.
-- **Cells with a built-in protection board.**  Most pouch cells sold with wires have one: it
-  cuts the cell off on overcharge, over-discharge, overcurrent and short circuit.
-- **Temperature:** no charging below about 0 C or above about 45 C.  Better chargers read a
-  thermistor on the pack.
-- **Mechanics:** a pouch cell must not be punctured, crushed or squeezed, and needs a little
-  room to swell with age.  A printed tray with soft padding is the usual fix.
-- **Connector polarity:** JST-PH battery plugs are wired with opposite polarity by different
-  sellers.  Check every pack with a meter before plugging it in.
-
-### Step 1: measure
-
-Before choosing the cell or the boost, run the keyboard from USB through an in-line USB power
-meter (a USB-A to USB-C type with a current display, about 15 USD) and note its draw with the
-LEDs off and idle, while typing, and with the LEDs at a usual brightness.  Those numbers set the
-battery size and the boost rating, and show whether a low-load auto-off (below) would bite.
-
-### Step 2: test with an off-the-shelf module
-
-**Adafruit PowerBoost 1000C** (Adafruit product 2465, about 20 USD; stocked by Jameco and The
-Pi Hut, among others, when checked on 2026-11-27).  It is built the way the final board is: a
-Microchip MCP73871 power-path charger feeding a TI TPS61090 5 V boost.  It switches to USB power
-whenever USB is plugged in, so the keyboard runs from a charging pack.
-
-- **Output:** a USB-A socket at 5 V, about 1 A continuous, into the keyboard's J1 with an
-  ordinary USB-A to USB-C cable.  Charging is from its micro-USB input, up to 1.8 A.
-- **Limits:** 1 A rather than 2 A, so set the firmware's LED current cap to about 600-700 mA
-  while testing on it.  No USB data pass-through: flash the keyboard by plugging it into the Mac
-  directly.  Keep the cell connected: it absorbs the load spikes.
-- **Cell:** a protected LiPo with a JST-PH plug of Adafruit's polarity (Adafruit's own packs are
-  the safe choice; check any other with a meter), about 2500 mAh for tests.
-- **Other candidates found:** Pimoroni's MP2636 module (2.5 A charge and boost, but whether it
-  powers the load while charging needs checking in its datasheet); Adafruit's bq25185 board
-  (power path, but 1 A out and a 6-hour charge timer); SparkFun's boards (600 mA, or no power
-  path).
-- **The catch with cheap modules and power banks:** many switch themselves off when the load
-  falls below roughly 50-100 mA, which a keyboard with its LEDs off can.  The PowerBoost 1000C
-  does not do this.
-
-### Step 3: the final board
-
-A power-path charger and a separate 5 V boost, as on the PowerBoost 1000C, with the two USB-C
-ports below.  Candidates: TI's BQ24074 or Microchip's MCP73871 for the charger, and a boost
-such as TI's TPS61023 or TPS61088, sized from the step 1 numbers.  An all-in-one power-bank
-chip (Injoinic's IP5306, as in M5Stack devices) is cheaper and smaller, but has the low-load
-auto-off to work around.
-
-### Port 1: on the outside of the case (charge and data in)
-
-- **CC:** 5.1 k pull-downs (Rd), like the keyboard's R3 and R4, so a charger or PC supplies power.
-- **VBUS:** into a **power-path charger**, not a plain charger.  With USB plugged in it runs
-  the keyboard straight from USB and charges the cell with what is left; unplugged, the boost
-  converter takes over with no gap.  Without power path the keyboard either shuts off or fights
-  the charger while charging.  TI's BQ24074 and Microchip's MCP73871 are chips of this kind;
-  check the chosen part's current limits against the LED load.
-- **D+/D-:** straight through to port 2.  Full-speed USB (12 Mbps) is fine through two
-  connectors and a short cable, so the one outside port does everything: charging, flashing
-  the ESP32, USB keyboard mode and the console.
-
-### Port 2: inside the case (power out to the keyboard's J1)
-
-- **CC:** pull-ups (Rp), so this port is a source; the keyboard's 5.1 k pull-downs already make
-  it a proper sink.
-- **VBUS:** the power-path output, boosted to 5 V on battery, about 2 A for the LED peaks.  It
-  enters the keyboard through D2, as USB power does today.
-- **Cable:** a short USB-C to USB-C cable, or a right-angle plug if the two boards sit close.
-
-### Other connections and settings
-
-- **J4 stays available (decided 2026-11-27).**  The keyboard's 3-pin UART header (TX, RX,
-  GND) is already on the board and is left as it is.  A battery board can use it later for two
-  messages: the battery board reports its charge level, so the firmware can show it and warn
-  when low; and the keyboard asks to be turned off after a long idle, with a power button on
-  the case to turn it back on.  Until then J4 is the development console.  No keyboard change
-  is needed either way.
-- **LED current on battery:** the firmware's LED current cap should come down on battery,
-  whatever the boost is rated for.  The firmware cannot see the source by itself; the J4 link
-  or a lower LED setting in wireless mode covers it.
-- **Idle drain:** the keyboard's LED power switch ([docs/led-power-switch.md](https://github.com/steveed/c128-led-keyboard/blob/main/docs/led-power-switch.md)) cuts the ~90 mA the dark
-  LEDs draw, which leaves the ESP32 and its radio.  Roughly, with the LEDs off a 5000 mAh cell
-  lasts several days of normal use; with the LEDs lit at a modest level, 6-10 hours.
-- **Space:** the printed 128D case has about 31 mm of height at the rear, which fits a flat
-  5000 mAh or larger pack.
+so the ESP32 only has to change it when a key goes down or up.  The C128 sees switches closing
+between its matrix lines, the same as a key, so the WiFiKey and the real keyboard can type
+side by side.
 
 ## WiFiKey hardware
 
@@ -231,7 +102,7 @@ south edge.
 - **Status light on the south edge: one SK6812 MINI behind a light pipe** (the user's choice,
   2026-11-27: simplest to make and cheapest).  It is the keyboard's own LED (LCSC C2886570,
   already in the BOM and stocked by JLCPCB), placed by the fab like any other part, and its
-  colour shows power, link and key activity.  The light pipe is part of the case: a short
+  colour shows power, Wi-Fi, mode and key activity.  The light pipe is part of the case: a short
   clear-printed rod, or a standard press-fit pipe in a hole above the LED.
   - **Data level: a 74AHCT1G125 buffer** (decided 2026-11-27), as on the keyboard (U4 there,
     LCSC C7484).  At 5 V the SK6812 wants its data above about 3.5 V and the ESP32 drives
@@ -240,9 +111,10 @@ south edge.
   keyboard's S3-MINI-1U, chosen over a C3 because its USB can also host a USB keyboard.
 - **Antenna:** over the south edge, away from the USB shells on the east and the header on
   the north, copper kept clear under it.
-- **Pairing button:** reachable through the case (a printed cap over a tact switch).  It
-  can be the S3's BOOT button on IO0: held at reset it enters download mode, pressed while
-  running it starts pairing, so one switch does both.
+- **BOOT / PAIR button:** reachable through the case (a printed cap over a tact switch), the
+  S3's BOOT button on IO0: held at reset it enters download mode; held for 3 seconds while
+  running it starts setup mode (a network of its own and a page to join Wi-Fi).  The name is
+  left from the keyboard pairing it was first meant for (*Set aside*, below).
 
 ### Case
 
@@ -263,7 +135,7 @@ WiFiKey has two ports and routes the S3 to one of them.
 - **USB-A, host mode:** a USB keyboard.  Its 5 V comes through a current-limited power switch
   (about 500 mA), turned on in host mode only.
 - **Both lie flat** (decided 2026-11-27): a right-angle USB-A beside the right-angle USB-C on
-  the north edge, both opening the same way, toward the rear of the C128.  That keeps the
+  the east edge, both opening the same way.  That keeps the
   clamshell low, and both cables leave together.
 - **The switch:** a USB 2.0 analog switch chip routes the S3's D+/D- to one port or the
   other, so both can stay connected and the mode button toggles between them.
@@ -271,35 +143,17 @@ WiFiKey has two ports and routes the S3 to one of them.
   mode: for example cyan for the Mac and flashing, amber for the USB keyboard.  The mode is
   saved, and the simplest firmware saves it and restarts in the new mode, which takes under a
   second.
-- **Flashing always wins:** holding BOOT (the pairing button) at reset puts the S3 into
+- **Flashing always wins:** holding BOOT / PAIR at reset puts the S3 into
   download mode on the USB-C, whatever mode is saved, so a bad setting can never stop a
   reflash.
 - Considered and set aside: one USB-C that swaps roles (needs an adapter for a USB-A keyboard
   and a switched CC pull-up), and a separate USB-host chip (keyboard and Mac at once, but more
   parts and cost than the use needs).
-
-## Pairing
-
-The user's flow (2026-11-27): press the WiFiKey's pairing button, its light blinks, then press
-RETURN on the keyboard.
-
-1. **The button opens pairing** for about 30 seconds.  The status light blinks, and the
-   WiFiKey broadcasts a "pairing open" beacon over ESP-NOW.
-2. **The keyboard answers at the next RETURN** (or keypad ENTER).  A keyboard that hears the
-   beacon sends a pairing request instead of the key.  The first request wins.
-3. **Both sides store each other** (the other's MAC address and a shared ESP-NOW encryption
-   key, in NVS), so they find each other after a power cycle.  The WiFiKey's light goes solid,
-   and the keyboard can flash its own LEDs to confirm.
-4. **The RETURN is not typed:** it is swallowed by the pairing, so the C128 never sees it.
-
-Pairing again replaces the stored partner.  A timeout with no RETURN closes pairing and
-leaves the old pairing in place.
-
-## The WiFiKey on its own
+## Typing from other sources
 
 The WiFiKey does not care where key states come from: the C128 only sees switches closing
 between its matrix lines.  So anything that can tell the WiFiKey's ESP32 "these keys are down"
-can type on the computer: the keyboard over ESP-NOW, or an app on a Mac or PC.
+can type on the computer: an app on a Mac or PC, a USB keyboard, or a script over MCP.
 
 ### How an app talks to it
 
@@ -307,7 +161,7 @@ can type on the computer: the keyboard over ESP-NOW, or an app on a Mac or PC.
   commands such as `type 10 PRINT "HI"`, `press RETURN` or `hold SHIFT`.  The S3 has USB
   built in, so no extra chip is needed.
 - **Wi-Fi:** a small TCP or WebSocket server on the ESP32, so the app works across the room
-  with only the C128 powering the WiFiKey.
+  with only a USB charger powering the WiFiKey.
 - **A USB keyboard plugged straight in:** the S3's USB can act as a host and read a USB
   keyboard on the WiFiKey's USB-A, with no computer involved.  This is why the WiFiKey uses the
   S3 rather than a C3.
@@ -347,15 +201,20 @@ can.
 ### Firmware
 
 Mostly the rev 3 firmware's CH446Q driver and crosspoint map, plus a command parser for the
-app and the ESP-NOW receiver for the keyboard.
+app (firmware/README.md).
 
-## On the Commodore
 
-None of this is used on a wired build.  The keyboard runs from J2's +5V_KB as now, and its
-USB-C still works for flashing.
+## Set aside: a wireless keyboard
 
-## Open questions
+The plan began as a way to use the rev 3 keyboard on a 128D without its cable: the keyboard
+would send its key states over ESP-NOW to the WiFiKey (sequence numbers, a full-state resend
+every few hundred milliseconds, every key released if the link went quiet), paired by pressing
+PAIR and then RETURN, and run from a battery board in its case (one LiPo, a power-path charger,
+a 5 V boost, two USB-C ports).
 
-- The battery board's charger and boost parts, chosen from the step 1 measurements: compare
-  current limits, quiescent draw and JLCPCB stock.
-- The USB parts: which analog switch, and which current-limited power switch for the USB-A.
+Set aside on 2026-12-16: a battery keyboard gains little for the charging, the cell and the
+board it costs, and without the battery the keyboard still needs a power cable, so a radio
+link removes no wires.  The WiFiKey hardware needs nothing for either: the ESP32's radio is the
+one Wi-Fi uses, and PAIR is the setup button.  The full plan, with the battery safety notes,
+the test module (Adafruit PowerBoost 1000C) and the pairing flow, is at commit 85feb29
+(`git show 85feb29:docs/design.md`).

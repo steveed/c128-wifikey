@@ -15,7 +15,9 @@ the schematic, except the USB-C's D+ A6/B6 tie at J1, left for hand routing (as 
 Revision 1 was ordered from JLCPCB, assembled, on 2026-12-01 (as `c128-dongle`, the board's
 name then; its files are at commit 9547acd): DB25s straddling the west and east edges, the
 discretes underneath, vias in pads.  JLCPCB flagged U8 (the USB-A's ESD array): its pads had
-vias in them, and reflow solder wicked down the open holes and starved the joints.
+vias in them, and reflow solder wicked down the open holes and starved the joints.  Reworked for
+USB-C power (*Power: USB-C only*, below), a revision 1 board runs the firmware's board build:
+the two revisions have the same ESP32 pins.
 
 The breadboard version from the bench parts (a devkit and a CH446Q on its adapter, on a ribbon
 to the 128D's DB25) runs the firmware today; wiring and tests are in

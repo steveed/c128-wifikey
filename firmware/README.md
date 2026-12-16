@@ -12,6 +12,7 @@ It has two builds, which differ only in pins and the board's own parts (`main/pi
 - **The board build** (`make build BOARD=wifikey`, and `BOARD=wifikey` on `flash`, `ota`,
   `menuconfig` and `clean` too): the WiFiKey board's pins and crosspoint order, its USB switch
   (USB-C or USB-A), the USB-A's power, the MODE button and the status light (`main/board.h`).
+  Revision 1 and revision 2 boards have the same pins, so this build runs on both.
   App `c128-wifikey-board.bin`, in `build-wifikey/`.  Its own project name means an update
   for one build is refused by the other.
 

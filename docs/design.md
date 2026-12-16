@@ -17,7 +17,7 @@ DCR; the WiFiKey was built and tested on a 128DCR.
 
 | Part | What it is | Power |
 |---|---|---|
-| WiFiKey | on a ribbon from a splitter in a 128D's or 128DCR's DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 keyboard's crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | its USB-C: the 128DCR's keyboard port has no 5 V (measured 2026-12-15), and the 128D's is unchecked |
+| WiFiKey | on a ribbon from a splitter in a 128D's or 128DCR's DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 keyboard's crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | its USB-C, OR'd with the keyboard port's pin 4 where that has 5 V: the 128DCR's has none (measured 2026-12-15), and the 128D's is unchecked |
 | Splitter | a passive board: male DB25 into the 128D, female DB25 for the keyboard, a 2x13 header for the WiFiKey's ribbon | none |
 
 ## Why a WiFiKey works
@@ -104,8 +104,10 @@ south edge.
 - **Two USB ports on the east edge** (decided 2026-11-27, moved from north in revision 2): a
   USB-C for the Mac and for flashing, and a USB-A for a USB keyboard.  Both can stay plugged
   in; a mode button picks which one the S3 talks to (see *USB: two ports, one switch* below).
-  The USB-C powers the whole board, the CH446Q too (D2 into +5V_SYS): the 128DCR's DB25 has no
-  5 V on D-sub 4, unlike the flat C128's internal connector, and the 128D's is unchecked (pcb/README.md, *Power: USB-C only*).
+  The USB-C powers the whole board, the CH446Q too (D2 into +5V_SYS), OR'd through F1 and D1
+  with D-sub 4 for a computer that has 5 V there: the 128DCR's DB25 has none, unlike the flat
+  C128's internal connector, and the 128D's is unchecked (pcb/README.md, *Power: USB-C, or pin 4
+  where it has 5 V*).
 - **Status light on the south edge: one SK6812 MINI behind a light pipe** (the user's choice,
   2026-11-27: simplest to make and cheapest).  It is the keyboard's own LED (LCSC C2886570,
   already in the BOM and stocked by JLCPCB), placed by the fab like any other part, and its
@@ -190,7 +192,8 @@ can type on the computer: an app on a Mac or PC, a USB keyboard, or a script ove
 - **Character mapping:** PETSCII becomes matrix keys plus SHIFT or C= combinations, including
   the graphics characters.  The WiFiKey's key map (`firmware/main/keymap.h`, from the keyboard's
   `gen_keymap.py`) has the C128's matrix.
-- **Power:** the WiFiKey runs from its USB-C alone; the 128DCR's keyboard port has no 5 V.
+- **Power:** on a 128DCR the WiFiKey runs from its USB-C alone, the DCR's keyboard port having
+  no 5 V; where pin 4 has 5 V the ribbon powers it too.
 
 ### With a real keyboard as well
 

@@ -64,7 +64,8 @@ There are three C128s, and the WiFiKey is for the two with an external keyboard:
 | C128D | plastic desktop, the flat C128's mainboard; a built-in 1571 drive on its own board | external, on a DB25 | fits; whether its DB25 carries +5 V on pin 4 hasn't been checked |
 | C128DCR | metal desktop, a new mainboard that has the built-in drive's electronics on it too | the same external keyboard and DB25 | fits; pin 4 isn't connected, so no 5 V (measured 2026-12-15) |
 
-The WiFiKey runs from its own USB-C, so the missing 5 V doesn't matter to it.  It has been
+The WiFiKey runs from its own USB-C, so the missing 5 V doesn't matter to it; where pin 4 does
+have 5 V, the WiFiKey runs from that too, with no USB-C needed.  It has been
 built and run on a 128DCR.  In these docs "the 128D" often means either desktop; lines about
 power or measurements name the model.
 

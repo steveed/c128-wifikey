@@ -39,9 +39,10 @@ RESTORE, the cursor and function keys, and the CAPS LOCK and 40/80 lines.
 
    Changing the password makes a new key.
 
-The firmware runs today on the devkit build, a DevKitC-1 and a CH446Q on a breadboard
-([bench/README.md](bench/README.md)), which has every feature above.  The board is ordered; its
-own pins and its USB switch come when it arrives.
+The firmware runs today on a revision 1 board, reworked for USB-C power
+([pcb/README.md](pcb/README.md), *Power: USB-C only*), and on the devkit build, a DevKitC-1 and
+a CH446Q on a breadboard ([bench/README.md](bench/README.md)).  Revision 2 is next to order; it
+keeps revision 1's pins, so the same board build runs on both.
 
 ## What's here
 

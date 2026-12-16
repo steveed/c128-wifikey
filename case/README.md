@@ -1,5 +1,9 @@
 # WiFiKey case
 
+**This is revision 1's case,** for the board with a DB25 at each end.  Revision 2 (one IDC
+header on the north edge, the USB ports on the east, 66 x 38 mm) needs a new case, still to be
+done.
+
 A two-piece printed case for the wireless WiFiKey ([../pcb](../pcb)): a **lid** with the top and
 all four walls, and a flat **base** held to it by four M2 screws.  About 81 x 59 x 18.5 mm, plus
 the two D shells sticking out of the ends.

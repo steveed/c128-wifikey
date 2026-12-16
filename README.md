@@ -1,8 +1,8 @@
 # C128 WiFiKey
 
-A small board for the Commodore 128D's keyboard socket that types on the C128 from anywhere:
-a web page, an AI over MCP, a program on a Mac, or a USB keyboard.  The 128D's own keyboard
-plugs into it and passes straight through, so nothing changes until something types.
+A small board for the keyboard port of a Commodore 128D or 128DCR that types on the C128 from
+anywhere: a web page, an AI over MCP, a program on a Mac, or a USB keyboard.  The computer's own
+keyboard plugs into it and passes straight through, so nothing changes until something types.
 
 ![The WiFiKey board, revision 2](pcb/wifikey.png)
 
@@ -53,11 +53,25 @@ own pins and its USB switch come when it arrives.
 | [case/](case/) | the printed two-piece case (OpenSCAD, STLs committed); still revision 1's, a case for revision 2 is to be done |
 | [docs/](docs/) | the design and its decisions (`design.md`), and updates over Wi-Fi (`ota.md`) |
 
+## Which C128
+
+There are three C128s, and the WiFiKey is for the two with an external keyboard:
+
+| Model | What it is | Keyboard | The WiFiKey |
+|---|---|---|---|
+| C128 (the flat or wedge 128) | all-in-one: the keyboard is the case | an internal connector, +5 V on pin 4 | doesn't fit: no DB25 for the splitter |
+| C128D | plastic desktop, the flat C128's mainboard; a built-in 1571 drive on its own board | external, on a DB25 | fits; whether its DB25 carries +5 V on pin 4 hasn't been checked |
+| C128DCR | metal desktop, a new mainboard that has the built-in drive's electronics on it too | the same external keyboard and DB25 | fits; pin 4 isn't connected, so no 5 V (measured 2026-12-15) |
+
+The WiFiKey runs from its own USB-C, so the missing 5 V doesn't matter to it.  It has been
+built and run on a 128DCR.  In these docs "the 128D" often means either desktop; lines about
+power or measurements name the model.
+
 Everything builds in containers (`docker-compose.yml`): ESP-IDF for the firmware, KiCad for the
 board, OpenSCAD for the case.
 
 The WiFiKey grew out of the [C128 LED keyboard](https://github.com/steveed/c128-led-keyboard),
-a replacement keyboard for the 128D with an LED under every key, and shares its crosspoint
+a replacement C128 keyboard with an LED under every key, and shares its crosspoint
 circuit and drivers.  Its history before the split is kept here.
 
 ## License

@@ -1,6 +1,6 @@
 # The WiFiKey's board
 
-A small board on a branch of the 128D's keyboard line: a passive splitter (`pcb/splitter/`)
+A small board on a branch of a 128D's or 128DCR's keyboard line: a passive splitter (`pcb/splitter/`)
 plugs into the 128D's keyboard socket and passes the keyboard straight through, and an IDC-26
 ribbon runs from its header to this board's.  An ESP32-S3 on the board drives a CH446Q
 crosspoint on the host lines, so keys can come from Wi-Fi (the web page, MCP), from a Mac over USB-C, or from a
@@ -178,15 +178,20 @@ is set aside with the battery board (docs/design.md, *Set aside: a wireless keyb
 
 ## Power: USB-C only
 
-The 128D's keyboard port carries no 5 V.  Measured on a 128D (2026-12-15), with nothing plugged
-in: D-sub 1 and 2 at 0 V, D-sub 4 at 0 V, D-sub 20 (COL7, held low by the scan) at 0.02 V, D-sub
-21-23 (COL8-10) at 3.8 V and every other line at 5 V, each through the 128D's pull-ups.  The
-flat C128's internal keyboard connector has +5 V on pin 4; the 128D's DB25 doesn't.
+The 128DCR's keyboard port carries no 5 V.  Measured on a 128DCR (2026-12-15), with nothing
+plugged in: D-sub 1 and 2 at 0 V, D-sub 4 at 0 V, D-sub 20 (COL7, held low by the scan) at
+0.02 V, D-sub 21-23 (COL8-10) at 3.8 V and every other line at 5 V, each through the DCR's
+pull-ups.  With the DCR off, D-sub 1 to 4 measures open: pin 4 isn't connected inside.  The
+flat C128's internal keyboard connector has +5 V on pin 4, and the plastic 128D has the flat
+C128's mainboard, but whether its DB25 carries that 5 V hasn't been checked.  The WiFiKey
+doesn't depend on it either way (the LED keyboard's
+[PR #35](https://github.com/steveed/c128-led-keyboard/pull/35) adds a DCR mod that puts 5 V on
+pin 4).
 
 - **Revision 2:** the USB-C powers everything.  +5V_SYS is its VBUS through D2, and the CH446Q
   (U3 pin 38) and C8 are on it; header pin 7 (D-sub 4) is not connected.  F1 and D1, the
   keyboard line's fuse and diode, are gone.  Keep the USB-C plugged in whenever the WiFiKey is on
-  the 128D: unpowered, the CH446Q is fed through its input diodes from the 128D's pull-ups (the
+  the computer: unpowered, the CH446Q is fed through its input diodes from the computer's pull-ups (the
   lines sit near 1.7 V), which is no way to run it.
 - **Revision 1 boards** put the CH446Q on D-sub 4 only, behind F1 and D1, so it had no supply at
   all.  The rework: unsolder J2's and J3's pin 4 cups from their pads (and tape the pads), then

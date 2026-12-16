@@ -8,14 +8,21 @@ The WiFiKey sits on the 128D's or 128DCR's keyboard line and types on the comput
 (its web page, MCP), from a Mac over USB-C, or from a USB keyboard on its USB-A.  The real
 keyboard stays plugged in through the splitter and works as it always has.
 
+Of the three C128s, the flat (wedge) C128 is all-in-one, its keyboard on an internal connector;
+the 128D is a plastic desktop with the flat C128's mainboard, a built-in 1571 on a board of its
+own, and an external keyboard on a DB25; the 128DCR is a metal desktop with a new mainboard that
+takes in the drive's electronics too, and the same external keyboard.  The
+WiFiKey is for the two desktops.  Below, "the 128D" means either one unless a line names the
+DCR; the WiFiKey was built and tested on a 128DCR.
+
 | Part | What it is | Power |
 |---|---|---|
-| WiFiKey | on a ribbon from a splitter in the 128D's DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 keyboard's crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | its USB-C: the 128D's keyboard port has no 5 V (measured 2026-12-15) |
+| WiFiKey | on a ribbon from a splitter in a 128D's or 128DCR's DB25 keyboard port: an ESP32-S3 and a copy of the rev 3 keyboard's crosspoint sheet (CH446Q, the RESTORE and lock-line FETs, 3.3 V regulator) | its USB-C: the 128DCR's keyboard port has no 5 V (measured 2026-12-15), and the 128D's is unchecked |
 | Splitter | a passive board: male DB25 into the 128D, female DB25 for the keyboard, a 2x13 header for the WiFiKey's ribbon | none |
 
 ## Why a WiFiKey works
 
-The 128D scans its keyboard by driving the matrix lines and reading them back.  The CH446Q
+The C128 scans its keyboard by driving the matrix lines and reading them back.  The CH446Q
 answers that scan by closing analog switches between lines, and holds that state on its own,
 so the ESP32 only has to change it when a key goes down or up.  The C128 sees switches closing
 between its matrix lines, the same as a key, so the WiFiKey and the real keyboard can type
@@ -97,8 +104,8 @@ south edge.
 - **Two USB ports on the east edge** (decided 2026-11-27, moved from north in revision 2): a
   USB-C for the Mac and for flashing, and a USB-A for a USB keyboard.  Both can stay plugged
   in; a mode button picks which one the S3 talks to (see *USB: two ports, one switch* below).
-  The USB-C powers the whole board, the CH446Q too (D2 into +5V_SYS): the 128D's DB25 has no 5 V
-  on D-sub 4, unlike the flat C128's internal connector (pcb/README.md, *Power: USB-C only*).
+  The USB-C powers the whole board, the CH446Q too (D2 into +5V_SYS): the 128DCR's DB25 has no
+  5 V on D-sub 4, unlike the flat C128's internal connector, and the 128D's is unchecked (pcb/README.md, *Power: USB-C only*).
 - **Status light on the south edge: one SK6812 MINI behind a light pipe** (the user's choice,
   2026-11-27: simplest to make and cheapest).  It is the keyboard's own LED (LCSC C2886570,
   already in the BOM and stocked by JLCPCB), placed by the fab like any other part, and its
@@ -183,14 +190,14 @@ can type on the computer: an app on a Mac or PC, a USB keyboard, or a script ove
 - **Character mapping:** PETSCII becomes matrix keys plus SHIFT or C= combinations, including
   the graphics characters.  The WiFiKey's key map (`firmware/main/keymap.h`, from the keyboard's
   `gen_keymap.py`) has the C128's matrix.
-- **Power:** the WiFiKey runs from its USB-C alone; the 128D's keyboard port has no 5 V.
+- **Power:** the WiFiKey runs from its USB-C alone; the 128DCR's keyboard port has no 5 V.
 
 ### With a real keyboard as well
 
 The C128's matrix is wired together, so the WiFiKey's switches and a real keyboard's switches
 can sit on the same lines at once.
 
-- **On a 128D:** the splitter passes the keyboard through, so the normal keyboard plugs into
+- **On a 128D or 128DCR:** the splitter passes the keyboard through, so the normal keyboard plugs into
   its female DB25.
 - **On a flat C128:** the same circuit can sit on a small board at the internal keyboard
   header, alongside the stock keyboard.

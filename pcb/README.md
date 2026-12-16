@@ -106,7 +106,7 @@ but takes only 25: cut conductor 26 back from under each DB25 before pressing it
 - **Stackup:** the standard four: F.Cu signals and the parts; In1.Cu a solid GND plane; In2.Cu
   a solid +3V3 plane; B.Cu signals.  The +5 V rails run as 0.5 mm tracks.  (Revision 1 had to
   give In2 to signals: with the 25 DB25 through-lines on the board, 21-28 nets would not route
-  on two signal layers.  Without them, two are enough.)  167 vias, 0.6/0.3 mm but for one 0.8/0.4; tracks
+  on two signal layers.  Without them, two are enough.)  160 vias, 0.6/0.3 mm but for one 0.8/0.4; tracks
   0.15 mm and up: JLCPCB's standard tier.
 - **Plane taps:** every SMD pad on GND or +3V3 drops to its plane through its own short stub
   and via (the longest 5.6 mm, the ESP32's GND pads sharing a via three or four at a time),
